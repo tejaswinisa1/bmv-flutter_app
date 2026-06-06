@@ -1,0 +1,73 @@
+name: bharat_memory_vault
+description: "Bharat Memory Vault — Your Family's AI Chief of Staff. V5 Launch-Ready."
+publish_to: 'none'
+version: 5.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # State Management
+  flutter_riverpod: ^2.4.9
+  # Navigation
+  go_router: ^13.2.0
+  # Backend
+  supabase_flutter: ^2.5.9
+  # File Handling
+  file_picker: ^8.0.3
+  image_picker: ^1.1.2
+  path_provider: ^2.1.3
+  path: ^1.9.0
+  # OCR
+  google_mlkit_text_recognition: ^0.13.1
+  # Notifications
+  flutter_local_notifications: ^17.2.2
+  timezone: ^0.9.4
+  # Offline Cache
+  hive_flutter: ^1.1.0
+  hive: ^2.2.3
+  # UI
+  shimmer: ^3.0.0
+  cached_network_image: ^3.3.1
+  flutter_animate: ^4.5.0
+  # Date
+  intl: ^0.20.2
+  # Local storage flags
+  shared_preferences: ^2.2.3
+  # Network
+  http: ^1.2.1
+  connectivity_plus: ^6.0.3
+  # Permissions
+  permission_handler: ^11.3.1
+  # Environment
+  flutter_dotenv: ^5.1.0
+  # Utilities
+  uuid: ^4.4.0
+  logger: ^2.4.0
+  equatable: ^2.0.5
+  share_plus: ^9.0.0
+  url_launcher: ^6.3.0
+  package_info_plus: ^8.0.0
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  hive_generator: ^2.0.1
+  build_runner: ^2.4.9
+
+flutter:
+  uses-material-design: true
+  generate: true
+
+  assets:
+    - assets/images/
+    - assets/icons/
+    - assets/lottie/
+    - .env
