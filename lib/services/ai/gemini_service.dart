@@ -122,7 +122,7 @@ ${extractedText.substring(0, extractedText.length.clamp(0, 1500))}''';
       {String? systemPrompt}) async {
     try {
       const url =
-          'https:
+          'https://api.groq.com/openai/v1/chat/completions';
       final messages = <Map<String, String>>[];
       if (systemPrompt != null) {
         messages.add({'role': 'system', 'content': systemPrompt});
