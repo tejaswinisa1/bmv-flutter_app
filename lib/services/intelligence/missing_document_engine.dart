@@ -1,22 +1,16 @@
-// Missing Document Engine — defines requirement templates for common workflows
-// Each template specifies what documents are needed and checks which are present.
-
 import '../../models/document_model.dart';
 import '../../models/family_member_model.dart';
-
 class RequirementTemplate {
   final String name;
   final List<String> requiredDocuments;
   const RequirementTemplate(this.name, this.requiredDocuments);
 }
-
 class MissingDocumentResult {
   final String templateName;
   final List<String> required;
   final List<String> present;
   final List<String> missing;
   final double completionPercent;
-
   const MissingDocumentResult({
     required this.templateName,
     required this.required,
@@ -25,9 +19,7 @@ class MissingDocumentResult {
     required this.completionPercent,
   });
 }
-
 class MissingDocumentEngine {
-  // ── Requirement Templates ──────────────────────────────────────────────────
   static const Map<String, RequirementTemplate> templates = {
     'passport_renewal': RequirementTemplate('Passport Renewal', [
       'Aadhaar Card',
@@ -68,8 +60,6 @@ class MissingDocumentEngine {
       'Bank Account Details',
     ]),
   };
-
-  // ── Check completion for a member ─────────────────────────────────────────
   static MissingDocumentResult check({
     required String templateKey,
     required List<DocumentModel> memberDocuments,
@@ -84,16 +74,12 @@ class MissingDocumentEngine {
         completionPercent: 0,
       );
     }
-
     final docTitles = memberDocuments.map((d) => d.title.toLowerCase()).toSet();
     final docCategories = memberDocuments.map((d) => d.category).toSet();
-
     final present = <String>[];
     final missing = <String>[];
-
     for (final req in template.requiredDocuments) {
       final reqLower = req.toLowerCase();
-      // Fuzzy matching: check title OR category keywords
       final found = docTitles.any((t) => t.contains(reqLower) ||
               reqLower.contains(t)) ||
           _categoryMatches(req, docCategories);
@@ -103,11 +89,9 @@ class MissingDocumentEngine {
         missing.add(req);
       }
     }
-
     final pct = template.requiredDocuments.isEmpty
         ? 100.0
         : (present.length / template.requiredDocuments.length) * 100;
-
     return MissingDocumentResult(
       templateName: template.name,
       required: template.requiredDocuments,
@@ -116,25 +100,19 @@ class MissingDocumentEngine {
       completionPercent: pct,
     );
   }
-
-  // ── Check all templates for a member ───────────────────────────────────────
   static Map<String, MissingDocumentResult> checkAll({
     required FamilyMemberModel member,
     required List<DocumentModel> memberDocuments,
   }) {
     final results = <String, MissingDocumentResult>{};
-    // Passport: all adults
     results['passport_renewal'] = check(
         templateKey: 'passport_renewal', memberDocuments: memberDocuments);
-
-    // Scholarship: children/students under 25
     if ((member.age ?? 99) < 25 &&
         (member.relation == FamilyRelation.child ||
             member.relation == FamilyRelation.sibling)) {
       results['scholarship'] = check(
           templateKey: 'scholarship', memberDocuments: memberDocuments);
     }
-    // Senior citizen: age >= 60
     if ((member.age ?? 0) >= 60) {
       results['senior_citizen_benefits'] = check(
           templateKey: 'senior_citizen_benefits',
@@ -142,7 +120,6 @@ class MissingDocumentEngine {
     }
     return results;
   }
-
   static bool _categoryMatches(
       String req, Set<DocumentCategory> categories) {
     final r = req.toLowerCase();

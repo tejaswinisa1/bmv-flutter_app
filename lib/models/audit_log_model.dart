@@ -1,5 +1,3 @@
-// Audit log model — tracks all sensitive actions for security and compliance
-
 enum AuditAction {
   documentUploaded,
   documentViewed,
@@ -15,7 +13,6 @@ enum AuditAction {
   loginSuccess,
   loginFailed,
 }
-
 extension AuditActionX on AuditAction {
   String get displayName => switch (this) {
         AuditAction.documentUploaded      => 'Document uploaded',
@@ -32,7 +29,6 @@ extension AuditActionX on AuditAction {
         AuditAction.loginSuccess          => 'Login successful',
         AuditAction.loginFailed           => 'Login failed',
       };
-
   String get emoji => switch (this) {
         AuditAction.documentUploaded      => '📤',
         AuditAction.documentViewed        => '👁️',
@@ -49,7 +45,6 @@ extension AuditActionX on AuditAction {
         AuditAction.loginFailed           => '⚠️',
       };
 }
-
 class AuditLogEntry {
   final String id;
   final String userId;
@@ -58,7 +53,6 @@ class AuditLogEntry {
   final String? entityId;
   final Map<String, dynamic> metadata;
   final DateTime createdAt;
-
   const AuditLogEntry({
     required this.id,
     required this.userId,

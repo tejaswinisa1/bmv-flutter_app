@@ -1,7 +1,4 @@
-// Family roles and invite model
-
 enum FamilyRole { owner, admin, member, viewer, emergencyContact }
-
 extension FamilyRoleX on FamilyRole {
   String get displayName => switch (this) {
         FamilyRole.owner            => 'Owner',
@@ -10,25 +7,22 @@ extension FamilyRoleX on FamilyRole {
         FamilyRole.viewer           => 'Viewer',
         FamilyRole.emergencyContact => 'Emergency Contact',
       };
-
   bool get canUpload   => this == FamilyRole.owner || this == FamilyRole.admin || this == FamilyRole.member;
   bool get canEdit     => this == FamilyRole.owner || this == FamilyRole.admin;
   bool get canDelete   => this == FamilyRole.owner || this == FamilyRole.admin;
   bool get canInvite   => this == FamilyRole.owner || this == FamilyRole.admin;
   bool get canBill     => this == FamilyRole.owner;
-  bool get canEmergency => true; // all roles can view emergency vault
+  bool get canEmergency => true; 
 }
-
 class FamilyInvite {
   final String id;
   final String familyId;
   final String invitedBy;
   final String inviteEmail;
   final FamilyRole role;
-  final String status; // 'pending' | 'accepted' | 'declined' | 'expired'
+  final String status; 
   final DateTime expiresAt;
   final DateTime createdAt;
-
   const FamilyInvite({
     required this.id,
     required this.familyId,
@@ -40,7 +34,6 @@ class FamilyInvite {
     required this.createdAt,
   });
 }
-
 class FamilyMemberRole {
   final String userId;
   final String familyId;
@@ -48,7 +41,6 @@ class FamilyMemberRole {
   final String name;
   final String? email;
   final DateTime joinedAt;
-
   const FamilyMemberRole({
     required this.userId,
     required this.familyId,

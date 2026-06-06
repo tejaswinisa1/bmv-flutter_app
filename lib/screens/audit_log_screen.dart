@@ -4,14 +4,11 @@ import '../models/audit_log_model.dart';
 import '../services/audit_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/empty_state.dart';
-
 class AuditLogScreen extends StatelessWidget {
   const AuditLogScreen({super.key});
-
   @override
   Widget build(BuildContext context) {
     final logs = AuditService.instance.localLog;
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Activity Log'),
@@ -49,11 +46,9 @@ class AuditLogScreen extends StatelessWidget {
     );
   }
 }
-
 class _AuditTile extends StatelessWidget {
   final AuditLogEntry entry;
   const _AuditTile({required this.entry});
-
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;

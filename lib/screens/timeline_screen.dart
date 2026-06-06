@@ -4,25 +4,20 @@ import 'package:intl/intl.dart';
 import '../models/timeline_event_model.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
-
 class TimelineScreen extends ConsumerWidget {
   final void Function(String) onDocumentTap;
   const TimelineScreen({super.key, required this.onDocumentTap});
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final events =
         ref.watch(knowledgeGraphProvider).buildTimeline();
     final now = DateTime.now();
-
-    // Group events by year
     final grouped = <int, List<TimelineEvent>>{};
     for (final e in events) {
       final year = e.date.year;
       grouped.putIfAbsent(year, () => []).add(e);
     }
     final sortedYears = grouped.keys.toList()..sort();
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Family Timeline'),
@@ -48,7 +43,6 @@ class TimelineScreen extends ConsumerWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Year chip
               Container(
                 margin: const EdgeInsets.symmetric(vertical: AppSpacing.md),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -80,7 +74,6 @@ class TimelineScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-              // Events for this year
               ...yearEvents.map((e) => _TimelineEventTile(
                     event: e,
                     onTap: e.linkedDocumentId != null
@@ -94,13 +87,10 @@ class TimelineScreen extends ConsumerWidget {
     );
   }
 }
-
 class _TimelineEventTile extends StatelessWidget {
   final TimelineEvent event;
   final VoidCallback? onTap;
-
   const _TimelineEventTile({required this.event, this.onTap});
-
   Color get _lineColor {
     if (event.isFuture) return AppColors.warning;
     return switch (event.type) {
@@ -109,7 +99,6 @@ class _TimelineEventTile extends StatelessWidget {
       _ => AppColors.primary,
     };
   }
-
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -118,7 +107,6 @@ class _TimelineEventTile extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Left timeline column
             SizedBox(
               width: 48,
               child: Column(
@@ -149,7 +137,6 @@ class _TimelineEventTile extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
-            // Content
             Expanded(
               child: Container(
                 margin: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -220,12 +207,10 @@ class _TimelineEventTile extends StatelessWidget {
     );
   }
 }
-
 class _Legend extends StatelessWidget {
   final Color color;
   final String label;
   const _Legend({required this.color, required this.label});
-
   @override
   Widget build(BuildContext context) {
     return Row(

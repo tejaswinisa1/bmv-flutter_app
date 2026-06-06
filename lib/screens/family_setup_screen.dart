@@ -4,25 +4,20 @@ import '../models/family_member_model.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/family_avatar.dart';
-
 class FamilySetupScreen extends ConsumerStatefulWidget {
   final VoidCallback onComplete;
   const FamilySetupScreen({super.key, required this.onComplete});
-
   @override
   ConsumerState<FamilySetupScreen> createState() => _FamilySetupScreenState();
 }
-
 class _FamilySetupScreenState extends ConsumerState<FamilySetupScreen> {
   bool _saving = false;
-
   Future<void> _finish() async {
     setState(() => _saving = true);
     await ref.read(storageServiceProvider).setFamilySetupComplete();
     setState(() => _saving = false);
     widget.onComplete();
   }
-
   void _addMember() {
     showModalBottomSheet(
       context: context,
@@ -34,11 +29,9 @@ class _FamilySetupScreenState extends ConsumerState<FamilySetupScreen> {
       ),
     );
   }
-
   @override
   Widget build(BuildContext context) {
     final members = ref.watch(familyMembersProvider);
-
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -55,7 +48,6 @@ class _FamilySetupScreenState extends ConsumerState<FamilySetupScreen> {
                     .copyWith(color: AppColors.textSecondary),
               ),
               const SizedBox(height: AppSpacing.xl),
-              // Member list
               Expanded(
                 child: members.isEmpty
                     ? const Center(
@@ -114,7 +106,6 @@ class _FamilySetupScreenState extends ConsumerState<FamilySetupScreen> {
                         },
                       ),
               ),
-              // Add button
               OutlinedButton.icon(
                 onPressed: _addMember,
                 icon: const Icon(Icons.add),
@@ -134,27 +125,22 @@ class _FamilySetupScreenState extends ConsumerState<FamilySetupScreen> {
     );
   }
 }
-
 class _AddMemberSheet extends StatefulWidget {
   final void Function(FamilyMemberModel) onAdd;
   const _AddMemberSheet({required this.onAdd});
-
   @override
   State<_AddMemberSheet> createState() => _AddMemberSheetState();
 }
-
 class _AddMemberSheetState extends State<_AddMemberSheet> {
   final _nameCtrl = TextEditingController();
   final _ageCtrl = TextEditingController();
   FamilyRelation _relation = FamilyRelation.child;
-
   @override
   void dispose() {
     _nameCtrl.dispose();
     _ageCtrl.dispose();
     super.dispose();
   }
-
   void _save() {
     if (_nameCtrl.text.trim().isEmpty) return;
     final member = FamilyMemberModel(
@@ -167,7 +153,6 @@ class _AddMemberSheetState extends State<_AddMemberSheet> {
     widget.onAdd(member);
     Navigator.pop(context);
   }
-
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.of(context).viewInsets.bottom;

@@ -5,24 +5,18 @@ import '../../core/errors/app_error.dart';
 import '../../core/utils/logger.dart';
 import '../../models/family_member_model.dart';
 import 'supabase_service.dart';
-
 class FamilyRepository {
   final _client = SupabaseService.client;
   final _uuid = const Uuid();
-
-  // ── Create or get family vault ──────────────────────────────────────────────
   Future<String> getOrCreateFamily(String ownerName) async {
     final uid = SupabaseService.userId;
     try {
-      // Check if family already exists
       final existing = await _client
           .from(AppConfig.tableFamilies)
           .select('id')
           .eq('owner_id', uid)
           .maybeSingle();
       if (existing != null) return existing['id'] as String;
-
-      // Create new family
       final familyId = _uuid.v4();
       await _client.from(AppConfig.tableFamilies).insert({
         'id': familyId,
@@ -36,8 +30,6 @@ class FamilyRepository {
       throw StorageError('Family setup failed: ${e.message}');
     }
   }
-
-  // ── Get family ID for current user ──────────────────────────────────────────
   Future<String?> getFamilyId() async {
     final uid = SupabaseService.userId;
     try {
@@ -51,8 +43,6 @@ class FamilyRepository {
       throw StorageError(e.message);
     }
   }
-
-  // ── Members CRUD ────────────────────────────────────────────────────────────
   Future<List<FamilyMemberModel>> getMembers(String familyId) async {
     try {
       final data = await _client
@@ -65,7 +55,6 @@ class FamilyRepository {
       throw StorageError(e.message);
     }
   }
-
   Future<FamilyMemberModel> addMember({
     required String familyId,
     required String name,
@@ -91,7 +80,6 @@ class FamilyRepository {
       throw StorageError(e.message);
     }
   }
-
   Future<void> updateMember({
     required String id,
     String? name,
@@ -108,12 +96,9 @@ class FamilyRepository {
         .update(updates)
         .eq('id', id);
   }
-
   Future<void> deleteMember(String id) async {
     await _client.from(AppConfig.tableFamilyMembers).delete().eq('id', id);
   }
-
-  // ── Row → Model ─────────────────────────────────────────────────────────────
   FamilyMemberModel _rowToMember(Map<String, dynamic> r) {
     return FamilyMemberModel(
       id: r['id'] as String,

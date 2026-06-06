@@ -1,5 +1,3 @@
-// Timeline event model — used by the Family Timeline screen
-
 enum TimelineEventType {
   documentAdded,
   documentExpiringSoon,
@@ -9,7 +7,6 @@ enum TimelineEventType {
   memberAdded,
   opportunityDetected,
 }
-
 extension TimelineEventTypeExtension on TimelineEventType {
   String get emoji {
     switch (this) {
@@ -29,7 +26,6 @@ extension TimelineEventTypeExtension on TimelineEventType {
         return '💡';
     }
   }
-
   String get label {
     switch (this) {
       case TimelineEventType.documentAdded:
@@ -49,7 +45,6 @@ extension TimelineEventTypeExtension on TimelineEventType {
     }
   }
 }
-
 class TimelineEvent {
   final String id;
   final String title;
@@ -59,7 +54,6 @@ class TimelineEvent {
   final String? linkedDocumentId;
   final String? linkedMemberId;
   final bool isFuture;
-
   const TimelineEvent({
     required this.id,
     required this.title,

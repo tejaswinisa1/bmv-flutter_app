@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/family_member_model.dart';
 import '../theme/app_theme.dart';
-
 const List<Color> _avatarColors = [
   Color(0xFF1A6B72),
   Color(0xFF5B6AF0),
@@ -10,24 +9,20 @@ const List<Color> _avatarColors = [
   Color(0xFFE8952B),
   Color(0xFF8B5CF6),
 ];
-
 class FamilyAvatar extends StatelessWidget {
   final FamilyMemberModel member;
   final double size;
   final bool showLabel;
-
   const FamilyAvatar({
     super.key,
     required this.member,
     this.size = 44,
     this.showLabel = false,
   });
-
   Color _colorFor(String id) {
     final idx = id.codeUnits.fold(0, (a, b) => a + b) % _avatarColors.length;
     return _avatarColors[idx];
   }
-
   @override
   Widget build(BuildContext context) {
     final color = _colorFor(member.id);
@@ -50,9 +45,7 @@ class FamilyAvatar extends StatelessWidget {
         ),
       ),
     );
-
     if (!showLabel) return avatar;
-
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [

@@ -1,26 +1,16 @@
-// Admin Dashboard — accessible only to admin users
-// TODO: Add admin_users table check before rendering this screen
-// TODO: Connect to real Supabase aggregates when backend is set up
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/empty_state.dart';
-
 class AdminDashboardScreen extends ConsumerWidget {
   const AdminDashboardScreen({super.key});
-
-  // TODO: Replace with real admin check from Supabase admin_users table
   bool _isAdmin(String userId) {
-    // Placeholder: hardcode admin user IDs or check a role claim in JWT
-    return userId.isNotEmpty; // Allow any logged-in user for demo
+    return userId.isNotEmpty; 
   }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authProvider);
-
     if (!_isAdmin(auth.userId)) {
       return Scaffold(
         appBar: AppBar(title: const Text('Admin')),
@@ -31,7 +21,6 @@ class AdminDashboardScreen extends ConsumerWidget {
         ),
       );
     }
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Admin Dashboard'),
@@ -50,7 +39,6 @@ class AdminDashboardScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
-          // ── Metrics grid ──────────────────────────────────────────────
           const Text('Platform Metrics', style: AppTextStyles.titleLarge),
           const SizedBox(height: AppSpacing.sm),
           GridView.count(
@@ -70,8 +58,6 @@ class AdminDashboardScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.xl),
-
-          // ── TODO tasks ────────────────────────────────────────────────
           const Text('Setup Checklist', style: AppTextStyles.titleLarge),
           const SizedBox(height: AppSpacing.sm),
           ...[
@@ -107,11 +93,9 @@ class AdminDashboardScreen extends ConsumerWidget {
     );
   }
 }
-
 class _MetricCard extends StatelessWidget {
   final String emoji, label, value, note;
   const _MetricCard({required this.emoji, required this.label, required this.value, required this.note});
-
   @override
   Widget build(BuildContext context) {
     return Container(

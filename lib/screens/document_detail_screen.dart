@@ -6,19 +6,16 @@ import '../models/reminder_model.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/status_badge.dart';
-
 class DocumentDetailScreen extends ConsumerWidget {
   final String documentId;
   final VoidCallback? onAskAI;
   final VoidCallback? onDeleted;
-
   const DocumentDetailScreen({
     super.key,
     required this.documentId,
     this.onAskAI,
     this.onDeleted,
   });
-
   Color _categoryColor(DocumentCategory cat) {
     return switch (cat) {
       DocumentCategory.identity => AppColors.categoryIdentity,
@@ -31,7 +28,6 @@ class DocumentDetailScreen extends ConsumerWidget {
       DocumentCategory.legal => AppColors.categoryLegal,
     };
   }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final docs = ref.watch(documentsListProvider);
@@ -43,11 +39,9 @@ class DocumentDetailScreen extends ConsumerWidget {
         .where((r) => r.documentId == documentId)
         .toList();
     final catColor = _categoryColor(doc.category);
-
     return Scaffold(
       body: CustomScrollView(
         slivers: [
-          // ── App bar with gradient ─────────────────────────────────────────
           SliverAppBar(
             expandedHeight: 180,
             pinned: true,
@@ -127,14 +121,12 @@ class DocumentDetailScreen extends ConsumerWidget {
               ),
             ],
           ),
-
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // ── Title & status ────────────────────────────────────────
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -150,8 +142,6 @@ class DocumentDetailScreen extends ConsumerWidget {
                   Text(doc.holderName,
                       style: AppTextStyles.bodyMedium),
                   const SizedBox(height: AppSpacing.lg),
-
-                  // ── Metadata card ──────────────────────────────────────────
                   _SectionCard(
                     title: 'Document details',
                     children: [
@@ -212,8 +202,6 @@ class DocumentDetailScreen extends ConsumerWidget {
                     ],
                   ),
                   const SizedBox(height: AppSpacing.md),
-
-                  // ── Related reminders ──────────────────────────────────────
                   if (reminders.isNotEmpty) ...[
                     _SectionCard(
                       title: 'Reminders',
@@ -223,8 +211,6 @@ class DocumentDetailScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: AppSpacing.md),
                   ],
-
-                  // ── Actions ────────────────────────────────────────────────
                   ElevatedButton.icon(
                     onPressed: onAskAI,
                     icon: const Text('🤖',
@@ -246,7 +232,6 @@ class DocumentDetailScreen extends ConsumerWidget {
       ),
     );
   }
-
   void _showReminderDialog(BuildContext context) {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
@@ -256,15 +241,10 @@ class DocumentDetailScreen extends ConsumerWidget {
     );
   }
 }
-
-// ─── Sub-widgets ──────────────────────────────────────────────────────────────
-
 class _SectionCard extends StatelessWidget {
   final String title;
   final List<Widget> children;
-
   const _SectionCard({required this.title, required this.children});
-
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -288,20 +268,17 @@ class _SectionCard extends StatelessWidget {
     );
   }
 }
-
 class _InfoRow extends StatelessWidget {
   final IconData icon;
   final String label;
   final String value;
   final Color? highlight;
-
   const _InfoRow({
     required this.icon,
     required this.label,
     required this.value,
     this.highlight,
   });
-
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -331,11 +308,9 @@ class _InfoRow extends StatelessWidget {
     );
   }
 }
-
 class _ReminderRow extends StatelessWidget {
   final ReminderModel reminder;
   const _ReminderRow({required this.reminder});
-
   @override
   Widget build(BuildContext context) {
     final days = reminder.daysUntilDue;
@@ -344,7 +319,6 @@ class _ReminderRow extends StatelessWidget {
       ReminderPriority.medium => AppColors.warning,
       ReminderPriority.low => AppColors.info,
     };
-
     return Padding(
       padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md, vertical: 10),

@@ -8,7 +8,6 @@ import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/document_card.dart';
 import '../widgets/family_avatar.dart';
-
 class DashboardScreen extends ConsumerWidget {
   final void Function(int) onNavigate;
   final VoidCallback onUpload;
@@ -17,7 +16,6 @@ class DashboardScreen extends ConsumerWidget {
   final VoidCallback onEmergency;
   final VoidCallback onInsights;
   final VoidCallback onTimeline;
-
   const DashboardScreen({
     super.key,
     required this.onNavigate,
@@ -28,14 +26,12 @@ class DashboardScreen extends ConsumerWidget {
     required this.onInsights,
     required this.onTimeline,
   });
-
   String _greeting() {
     final h = DateTime.now().hour;
     if (h < 12) return 'Good morning';
     if (h < 17) return 'Good afternoon';
     return 'Good evening';
   }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authProvider);
@@ -47,21 +43,17 @@ class DashboardScreen extends ConsumerWidget {
     final actions = ref.watch(activeActionsProvider);
     final opportunities = ref.watch(activeOpportunitiesProvider);
     final unreadCount = ref.watch(unreadNotificationCountProvider);
-
     final expiringSoon =
         docs.where((d) => d.status == DocumentStatus.expiringSoon).toList();
     final expired = docs.where((d) => d.status == DocumentStatus.expired).toList();
     final recentDocs = List.from(docs)
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-
     final firstName = auth.userName.split(' ').first;
-
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
-            // ── Header ──────────────────────────────────────────────────────
             SliverToBoxAdapter(
               child: _Header(
                 greeting: _greeting(),
@@ -72,8 +64,6 @@ class DashboardScreen extends ConsumerWidget {
                 onSettings: () => onNavigate(4),
               ),
             ),
-
-            // ── Family Health Score cards ────────────────────────────────────
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
@@ -90,8 +80,6 @@ class DashboardScreen extends ConsumerWidget {
                 ),
               ),
             ),
-
-            // ── Alert banner ─────────────────────────────────────────────────
             if (expiringSoon.isNotEmpty || expired.isNotEmpty)
               SliverToBoxAdapter(
                 child: Padding(
@@ -104,8 +92,6 @@ class DashboardScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-
-            // ── Today's Actions ──────────────────────────────────────────────
             if (actions.isNotEmpty)
               SliverToBoxAdapter(
                 child: Padding(
@@ -136,8 +122,6 @@ class DashboardScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-
-            // ── Opportunities ────────────────────────────────────────────────
             if (opportunities.isNotEmpty)
               SliverToBoxAdapter(
                 child: Padding(
@@ -167,8 +151,6 @@ class DashboardScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-
-            // ── Quick actions ────────────────────────────────────────────────
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
@@ -193,8 +175,6 @@ class DashboardScreen extends ConsumerWidget {
                 ),
               ),
             ),
-
-            // ── Family members ────────────────────────────────────────────────
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
@@ -222,8 +202,6 @@ class DashboardScreen extends ConsumerWidget {
                 ),
               ),
             ),
-
-            // ── Expiring Soon section ────────────────────────────────────────
             if (expiringSoon.isNotEmpty)
               SliverToBoxAdapter(
                 child: Padding(
@@ -258,8 +236,6 @@ class DashboardScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-
-            // ── Recent uploads ────────────────────────────────────────────────
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(
@@ -275,7 +251,6 @@ class DashboardScreen extends ConsumerWidget {
                 ),
               ),
             ),
-
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(
                   AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.xl),
@@ -299,14 +274,10 @@ class DashboardScreen extends ConsumerWidget {
     );
   }
 }
-
-// ─── Sub-widgets ───────────────────────────────────────────────────────────────
-
 class _Header extends StatelessWidget {
   final String greeting, firstName, date;
   final int unreadCount;
   final VoidCallback onNotifications, onSettings;
-
   const _Header({
     required this.greeting,
     required this.firstName,
@@ -315,7 +286,6 @@ class _Header extends StatelessWidget {
     required this.onNotifications,
     required this.onSettings,
   });
-
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -374,20 +344,17 @@ class _Header extends StatelessWidget {
     );
   }
 }
-
 class _ScoreRow extends StatelessWidget {
   final int healthScore, completeness, compliance;
   const _ScoreRow(
       {required this.healthScore,
       required this.completeness,
       required this.compliance});
-
   Color _scoreColor(int score) {
     if (score >= 80) return AppColors.safe;
     if (score >= 60) return AppColors.warning;
     return AppColors.danger;
   }
-
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -416,7 +383,6 @@ class _ScoreRow extends StatelessWidget {
     );
   }
 }
-
 class _ScoreCard extends StatelessWidget {
   final String label, value, suffix, icon;
   final Color color;
@@ -426,7 +392,6 @@ class _ScoreCard extends StatelessWidget {
       required this.suffix,
       required this.color,
       required this.icon});
-
   @override
   Widget build(BuildContext context) {
     return Expanded(
@@ -471,7 +436,6 @@ class _ScoreCard extends StatelessWidget {
     );
   }
 }
-
 class _AlertBanner extends StatelessWidget {
   final List<DocumentModel> expiringSoon, expired;
   final VoidCallback onTap;
@@ -479,7 +443,6 @@ class _AlertBanner extends StatelessWidget {
       {required this.expiringSoon,
       required this.expired,
       required this.onTap});
-
   @override
   Widget build(BuildContext context) {
     final hasExpired = expired.isNotEmpty;
@@ -515,13 +478,11 @@ class _AlertBanner extends StatelessWidget {
     );
   }
 }
-
 class _SectionHeader extends StatelessWidget {
   final String title;
   final int? count;
   final VoidCallback? onSeeAll;
   const _SectionHeader({required this.title, this.count, this.onSeeAll});
-
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -547,12 +508,10 @@ class _SectionHeader extends StatelessWidget {
     );
   }
 }
-
 class _ActionCard extends StatelessWidget {
   final ActionItem action;
   final VoidCallback onDismiss;
   const _ActionCard({required this.action, required this.onDismiss});
-
   @override
   Widget build(BuildContext context) {
     final color = action.priority == ActionPriority.critical
@@ -630,11 +589,9 @@ class _ActionCard extends StatelessWidget {
     );
   }
 }
-
 class _OpportunityChip extends StatelessWidget {
   final OpportunityModel opp;
   const _OpportunityChip({required this.opp});
-
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -677,7 +634,6 @@ class _OpportunityChip extends StatelessWidget {
     );
   }
 }
-
 class _QuickAction extends StatelessWidget {
   final String emoji, label;
   final Color color;
@@ -687,7 +643,6 @@ class _QuickAction extends StatelessWidget {
       required this.label,
       required this.color,
       required this.onTap});
-
   @override
   Widget build(BuildContext context) {
     return Expanded(

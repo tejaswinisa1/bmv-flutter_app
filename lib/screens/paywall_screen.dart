@@ -4,14 +4,11 @@ import '../models/subscription_model.dart';
 import '../services/analytics_service.dart';
 import '../theme/app_theme.dart';
 import 'pricing_screen.dart';
-
-/// Inline paywall shown when user hits a plan limit.
 class PaywallScreen extends ConsumerWidget {
   final String featureName;
   final String reason;
   final SubscriptionPlan suggestedPlan;
   final VoidCallback? onDismiss;
-
   const PaywallScreen({
     super.key,
     required this.featureName,
@@ -19,14 +16,12 @@ class PaywallScreen extends ConsumerWidget {
     this.suggestedPlan = SubscriptionPlan.premium,
     this.onDismiss,
   });
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       AnalyticsService.instance.track(AnalyticsEvent.paywallSeen,
           properties: {'feature': featureName, 'reason': reason});
     });
-
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -60,7 +55,6 @@ class PaywallScreen extends ConsumerWidget {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: AppSpacing.xl),
-              // Feature highlights
               ...suggestedPlan.features.take(4).map((f) => Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                 child: Row(
@@ -94,8 +88,6 @@ class PaywallScreen extends ConsumerWidget {
     );
   }
 }
-
-/// Helper: show paywall as a modal sheet
 Future<void> showPaywall(
   BuildContext context, {
   required String featureName,

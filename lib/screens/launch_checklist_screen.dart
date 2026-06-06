@@ -1,20 +1,13 @@
-// App Store Launch Checklist — developer reference screen
-// Not shown to end users; accessible via admin only.
-
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../theme/app_theme.dart';
-
 class LaunchChecklistScreen extends StatefulWidget {
   const LaunchChecklistScreen({super.key});
-
   @override
   State<LaunchChecklistScreen> createState() => _LaunchChecklistScreenState();
 }
-
 class _LaunchChecklistScreenState extends State<LaunchChecklistScreen> {
   String _appVersion = '';
-
   @override
   void initState() {
     super.initState();
@@ -22,7 +15,6 @@ class _LaunchChecklistScreenState extends State<LaunchChecklistScreen> {
       if (mounted) setState(() => _appVersion = info.version);
     });
   }
-
   static const _checklist = [
     _CheckItem('Privacy policy added to app and website',              false),
     _CheckItem('Terms of service added to app and website',            false),
@@ -45,19 +37,16 @@ class _LaunchChecklistScreenState extends State<LaunchChecklistScreen> {
     _CheckItem('Google Play store listing created',                    false),
     _CheckItem('Apple TestFlight build uploaded',                      false),
   ];
-
   @override
   Widget build(BuildContext context) {
     final done  = _checklist.where((c) => c.done).length;
     final total = _checklist.length;
     final pct   = (done / total * 100).round();
-
     return Scaffold(
       appBar: AppBar(title: const Text('Launch Checklist')),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
-          // Progress
           Container(
             padding: const EdgeInsets.all(AppSpacing.lg),
             decoration: BoxDecoration(
@@ -85,7 +74,6 @@ class _LaunchChecklistScreenState extends State<LaunchChecklistScreen> {
             ]),
           ),
           const SizedBox(height: AppSpacing.lg),
-
           ...['Setup', 'Security', 'Features', 'Payments', 'Testing', 'Publishing'].map((cat) {
             final items = _checklist.where((c) => c.category(cat)).toList();
             if (items.isEmpty) return const SizedBox.shrink();
@@ -136,12 +124,10 @@ class _LaunchChecklistScreenState extends State<LaunchChecklistScreen> {
     );
   }
 }
-
 class _CheckItem {
   final String label;
   final bool done;
   const _CheckItem(this.label, this.done);
-
   bool category(String cat) {
     return switch (cat) {
       'Setup'      => label.contains('policy') || label.contains('icon') || label.contains('Splash') || label.contains('permission') || label.contains('Supabase'),

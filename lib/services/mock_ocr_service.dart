@@ -1,10 +1,5 @@
-// Mock OCR / AI extraction service
-// TODO: Replace with real OCR integration (e.g., Google ML Kit, Tesseract, or
-//       a cloud OCR API like Google Cloud Vision or AWS Textract)
-
 import 'dart:async';
 import '../models/document_model.dart';
-
 class ExtractedDocumentData {
   final String? documentType;
   final String? holderName;
@@ -13,7 +8,6 @@ class ExtractedDocumentData {
   final DateTime? expiryDate;
   final DocumentCategory? category;
   final double confidenceScore;
-
   const ExtractedDocumentData({
     this.documentType,
     this.holderName,
@@ -24,15 +18,9 @@ class ExtractedDocumentData {
     this.confidenceScore = 0.9,
   });
 }
-
 class MockOcrService {
-  /// Simulates an AI document extraction with a delay to mimic real processing.
-  /// TODO: Replace with actual OCR + entity extraction API call.
   static Future<ExtractedDocumentData> extractDocument(String filePath) async {
-    // Simulate processing delay
     await Future.delayed(const Duration(seconds: 3));
-
-    // Return mock extracted data based on random selection of document types
     final mockResults = [
       ExtractedDocumentData(
         documentType: 'Aadhaar Card',
@@ -62,8 +50,6 @@ class MockOcrService {
         confidenceScore: 0.88,
       ),
     ];
-
-    // Return first mock result as default
     return mockResults[0];
   }
 }

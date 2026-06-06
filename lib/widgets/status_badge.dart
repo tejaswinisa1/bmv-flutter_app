@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
 import '../models/document_model.dart';
 import '../theme/app_theme.dart';
-
 class StatusBadge extends StatelessWidget {
   final DocumentStatus status;
   final bool compact;
-
   const StatusBadge({super.key, required this.status, this.compact = false});
-
   @override
   Widget build(BuildContext context) {
     final (color, bg, icon) = switch (status) {
@@ -16,7 +13,6 @@ class StatusBadge extends StatelessWidget {
       DocumentStatus.expired => (AppColors.danger, AppColors.dangerLight, Icons.error_outline),
       DocumentStatus.pendingReview => (AppColors.info, AppColors.infoLight, Icons.pending_outlined),
     };
-
     return Container(
       padding: EdgeInsets.symmetric(
         horizontal: compact ? 6 : 8,

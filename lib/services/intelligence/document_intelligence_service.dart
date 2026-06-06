@@ -1,9 +1,4 @@
-// Document Intelligence Service — rule-based extraction + classification
-// Runs entirely on-device. No LLM needed for basic extraction.
-// TODO: Enhance with Gemini Edge Function for richer extraction.
-
 import '../../models/document_model.dart';
-
 class ExtractionResult {
   final String documentType;
   final DocumentCategory category;
@@ -14,7 +9,6 @@ class ExtractionResult {
   final double confidenceScore;
   final Map<String, dynamic> metadata;
   final String summary;
-
   const ExtractionResult({
     required this.documentType,
     required this.category,
@@ -27,10 +21,7 @@ class ExtractionResult {
     required this.summary,
   });
 }
-
 class DocumentIntelligenceService {
-  // ─── Main Entry Point ────────────────────────────────────────────────────────
-
   ExtractionResult analyze(String rawText) {
     final text = rawText.toUpperCase();
     final type = classifyDocument(text);
@@ -47,7 +38,6 @@ class DocumentIntelligenceService {
         number: number,
         expiry: expiry,
         category: category);
-
     return ExtractionResult(
       documentType: type,
       category: category,
@@ -60,11 +50,7 @@ class DocumentIntelligenceService {
       summary: summary,
     );
   }
-
-  // ─── 1. Classify Document ────────────────────────────────────────────────────
-
   String classifyDocument(String upperText) {
-    // Identity
     if (upperText.contains('AADHAAR') ||
         upperText.contains('UIDAI') ||
         upperText.contains('UNIQUE IDENTIFICATION')) {
@@ -91,8 +77,6 @@ class DocumentIntelligenceService {
         upperText.contains('REGISTRATION OF BIRTHS')) {
       return 'Birth Certificate';
     }
-
-    // Insurance
     if (upperText.contains('HEALTH INSURANCE') ||
         upperText.contains('MEDICLAIM') ||
         upperText.contains('HOSPITALISATION')) {
@@ -112,8 +96,6 @@ class DocumentIntelligenceService {
         upperText.contains('POLICY NUMBER')) {
       return 'Insurance Policy';
     }
-
-    // Medical
     if (upperText.contains('PRESCRIPTION') ||
         upperText.contains('TABLET') ||
         upperText.contains('CAPSULE') ||
@@ -134,8 +116,6 @@ class DocumentIntelligenceService {
     if (upperText.contains('MEDICAL') && upperText.contains('REPORT')) {
       return 'Medical Report';
     }
-
-    // Education
     if (upperText.contains('MARKSHEET') ||
         upperText.contains('MARK SHEET') ||
         upperText.contains('GRADE REPORT') ||
@@ -154,8 +134,6 @@ class DocumentIntelligenceService {
       return 'School Certificate';
     }
     if (upperText.contains('SCHOLARSHIP')) return 'Scholarship Certificate';
-
-    // Property
     if (upperText.contains('SALE DEED') ||
         upperText.contains('PROPERTY') && upperText.contains('REGISTERED')) {
       return 'Property Registration Deed';
@@ -165,8 +143,6 @@ class DocumentIntelligenceService {
         upperText.contains('PATTA')) {
       return 'Land Document';
     }
-
-    // Finance
     if (upperText.contains('INCOME TAX RETURN') ||
         upperText.contains('ITR') ||
         upperText.contains('ACKNOWLEDGEMENT') &&
@@ -188,8 +164,6 @@ class DocumentIntelligenceService {
         upperText.contains('FOLIO')) {
       return 'Mutual Fund Statement';
     }
-
-    // Bills
     if (upperText.contains('ELECTRICITY') ||
         upperText.contains('BESCOM') ||
         upperText.contains('MSEDCL') ||
@@ -213,8 +187,6 @@ class DocumentIntelligenceService {
         upperText.contains('AIRTEL')) {
       return 'Internet/Phone Bill';
     }
-
-    // Legal
     if (upperText.contains('WILL') &&
         (upperText.contains('TESTATOR') || upperText.contains('EXECUTOR'))) {
       return 'Will/Testament';
@@ -232,12 +204,8 @@ class DocumentIntelligenceService {
         upperText.contains('MUNICIPAL TAX')) {
       return 'Property Tax Receipt';
     }
-
     return 'Document';
   }
-
-  // ─── 2. Suggest Category ─────────────────────────────────────────────────────
-
   DocumentCategory suggestCategory(String documentType) {
     const identityTypes = {
       'Aadhaar Card', 'PAN Card', 'Passport', 'Driving License',
@@ -269,7 +237,6 @@ class DocumentIntelligenceService {
       'Will/Testament', 'Warranty Card', 'Rental Agreement',
       'Property Tax Receipt'
     };
-
     if (identityTypes.contains(documentType)) return DocumentCategory.identity;
     if (insuranceTypes.contains(documentType)) return DocumentCategory.insurance;
     if (medicalTypes.contains(documentType)) return DocumentCategory.medical;
@@ -280,16 +247,12 @@ class DocumentIntelligenceService {
     if (legalTypes.contains(documentType)) return DocumentCategory.legal;
     return DocumentCategory.identity;
   }
-
-  // ─── 3. Detect Holder Name ───────────────────────────────────────────────────
-
   String? detectHolderName(String text) {
-    // Patterns: "Name: Ravi Kumar", "S/O ...", after "ISSUED TO"
     final patterns = [
       RegExp(r'(?:Name|NAME|Holder|HOLDER)[:\s]+([A-Z][a-z]+(?: [A-Z][a-z]+)+)'),
       RegExp(r'(?:S/O|D/O|W/O|C/O)[:\s]+([A-Z][a-z]+(?: [A-Z][a-z]+)*)'),
       RegExp(r'(?:To,?\s*)([A-Z][a-z]+(?: [A-Z][a-z]+)+)'),
-      RegExp(r'([A-Z]{2,}(?: [A-Z]{2,})+)'), // ALL CAPS name fallback
+      RegExp(r'([A-Z]{2,}(?: [A-Z]{2,})+)'), 
     ];
     for (final p in patterns) {
       final m = p.firstMatch(text);
@@ -300,11 +263,7 @@ class DocumentIntelligenceService {
     }
     return null;
   }
-
-  // ─── 4. Detect Document Number ───────────────────────────────────────────────
-
   String? detectDocumentNumber(String text, String documentType) {
-    // Type-specific patterns first
     if (documentType == 'Aadhaar Card') {
       final m = RegExp(r'\b(\d{4}\s\d{4}\s\d{4})\b').firstMatch(text);
       if (m != null) return m.group(1);
@@ -325,22 +284,15 @@ class DocumentIntelligenceService {
               .firstMatch(text);
       if (m != null) return m.group(1)?.trim();
     }
-
-    // Generic: labeled number patterns
     final labeled = RegExp(
             r'(?:No|Number|Num|ID|Code|Ref)[.:\s#]+([A-Z0-9\-/]{5,20})',
             caseSensitive: false)
         .firstMatch(text);
     if (labeled != null) return labeled.group(1)?.trim();
-
     return null;
   }
-
-  // ─── 5. Detect Expiry Date ───────────────────────────────────────────────────
-
   DateTime? detectExpiryDate(String text) {
     final upperText = text.toUpperCase();
-    // Look for "expiry", "valid till/until/upto", "renewal date", "due date"
     final labeled = RegExp(
       r'(?:EXPIRY|EXPIRY DATE|VALID TILL|VALID UNTIL|VALID UPTO|RENEWAL DATE|'
       r'RENEWAL|DUE DATE|RENEW BY|RENEW ON)[:\s]+(\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{2,4})',
@@ -348,19 +300,13 @@ class DocumentIntelligenceService {
     if (labeled != null) {
       return _parseDate(labeled.group(1));
     }
-
-    // Month-name patterns: "31 Jan 2026", "Jan 31, 2026"
     final monthNamed = RegExp(
       r'(?:EXPIRY|VALID TILL|VALID UNTIL|VALID UPTO|EXPIRATION)[:\s]+'
       r'(\d{1,2}\s+(?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\w*\.?\s+\d{4})',
     ).firstMatch(upperText);
     if (monthNamed != null) return _parseDateMonthName(monthNamed.group(1));
-
     return null;
   }
-
-  // ─── 6. Detect Issue Date ────────────────────────────────────────────────────
-
   DateTime? detectIssueDate(String text) {
     final upperText = text.toUpperCase();
     final labeled = RegExp(
@@ -370,9 +316,6 @@ class DocumentIntelligenceService {
     if (labeled != null) return _parseDate(labeled.group(1));
     return null;
   }
-
-  // ─── 7. Extract Metadata (type-specific fields) ──────────────────────────────
-
   Map<String, dynamic> extractMetadata(String text, String documentType) {
     final meta = <String, dynamic>{};
     if (documentType.contains('Insurance')) {
@@ -381,7 +324,6 @@ class DocumentIntelligenceService {
               caseSensitive: false)
           .firstMatch(text);
       if (coverage != null) meta['coverage'] = coverage.group(1);
-
       final premium = RegExp(
               r'(?:premium|annual premium)[:\s]+(?:rs\.?\s*|₹\s*)?(\d[\d,]+)',
               caseSensitive: false)
@@ -399,7 +341,6 @@ class DocumentIntelligenceService {
       if (classMatch != null) meta['class'] = classMatch.group(1);
     }
     if (documentType == 'Lab Report') {
-      // Extract common test values
       final hb = RegExp(r'(?:HB|HAEMOGLOBIN)[:\s]+([\d.]+)').firstMatch(text);
       if (hb != null) meta['haemoglobin'] = hb.group(1);
       final sugar =
@@ -415,26 +356,16 @@ class DocumentIntelligenceService {
     }
     return meta;
   }
-
-  // ─── 8. Confidence Score ─────────────────────────────────────────────────────
-
   double calculateConfidenceScore(String text, String documentType) {
     double score = 0.5;
-    // Not generic
     if (documentType != 'Document') score += 0.2;
-    // Has a number
     if (detectDocumentNumber(text, documentType) != null) score += 0.1;
-    // Has a date
     if (detectExpiryDate(text) != null || detectIssueDate(text) != null) {
       score += 0.1;
     }
-    // Has a holder name
     if (detectHolderName(text) != null) score += 0.1;
     return score.clamp(0.0, 1.0);
   }
-
-  // ─── 9. Generate Summary ─────────────────────────────────────────────────────
-
   String generateSummary({
     required String type,
     String? holder,
@@ -455,9 +386,6 @@ class DocumentIntelligenceService {
     }
     return '$type${parts.isEmpty ? "" : " · ${parts.join(" · ")}"}';
   }
-
-  // ─── Helpers ─────────────────────────────────────────────────────────────────
-
   DateTime? _parseDate(String? raw) {
     if (raw == null) return null;
     final parts = raw.split(RegExp(r'[\/\-\.]'));
@@ -468,7 +396,6 @@ class DocumentIntelligenceService {
       int year = int.parse(parts[2]);
       if (year < 100) year += 2000;
       if (month > 12) {
-        // Could be MM/DD format
         final tmp = day;
         day = month;
         month = tmp;
@@ -478,7 +405,6 @@ class DocumentIntelligenceService {
       return null;
     }
   }
-
   DateTime? _parseDateMonthName(String? raw) {
     if (raw == null) return null;
     const months = {

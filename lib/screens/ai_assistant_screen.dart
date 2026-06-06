@@ -4,20 +4,16 @@ import '../models/chat_message_model.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/voice_button.dart';
-
 class AIAssistantScreen extends ConsumerStatefulWidget {
   const AIAssistantScreen({super.key});
-
   @override
   ConsumerState<AIAssistantScreen> createState() => _AIAssistantScreenState();
 }
-
 class _AIAssistantScreenState extends ConsumerState<AIAssistantScreen> {
   final _ctrl = TextEditingController();
   final _scrollCtrl = ScrollController();
   bool _sending = false;
   bool _showVoice = false;
-
   static const _suggestedPrompts = [
     'Which documents expire this month?',
     'Show all insurance documents',
@@ -27,14 +23,12 @@ class _AIAssistantScreenState extends ConsumerState<AIAssistantScreen> {
     'What should I do this month?',
     'Check passport readiness',
   ];
-
   @override
   void dispose() {
     _ctrl.dispose();
     _scrollCtrl.dispose();
     super.dispose();
   }
-
   Future<void> _send(String text) async {
     final msg = text.trim();
     if (msg.isEmpty) return;
@@ -51,11 +45,9 @@ class _AIAssistantScreenState extends ConsumerState<AIAssistantScreen> {
       );
     }
   }
-
   @override
   Widget build(BuildContext context) {
     final messages = ref.watch(chatProvider);
-
     return Scaffold(
       appBar: AppBar(
         title: Row(
@@ -101,7 +93,6 @@ class _AIAssistantScreenState extends ConsumerState<AIAssistantScreen> {
       ),
       body: Column(
         children: [
-          // ── Messages list ─────────────────────────────────────────────────
           Expanded(
             child: Stack(
               children: [
@@ -116,7 +107,6 @@ class _AIAssistantScreenState extends ConsumerState<AIAssistantScreen> {
                   itemBuilder: (_, i) =>
                       _MessageBubble(message: messages[i]),
                 ),
-                // Voice overlay
                 if (_showVoice)
                   Positioned(
                     bottom: 16,
@@ -134,7 +124,6 @@ class _AIAssistantScreenState extends ConsumerState<AIAssistantScreen> {
               ],
             ),
           ),
-          // ── Suggested prompts ─────────────────────────────────────────────
           if (!_sending && messages.length <= 2 && !_showVoice)
             SizedBox(
               height: 44,
@@ -170,7 +159,6 @@ class _AIAssistantScreenState extends ConsumerState<AIAssistantScreen> {
                 ),
               ),
             ),
-          // ── Input bar ─────────────────────────────────────────────────────
           if (!_showVoice)
             Container(
               padding: EdgeInsets.fromLTRB(
@@ -247,15 +235,12 @@ class _AIAssistantScreenState extends ConsumerState<AIAssistantScreen> {
     );
   }
 }
-
 class _MessageBubble extends StatelessWidget {
   final ChatMessageModel message;
   const _MessageBubble({required this.message});
-
   @override
   Widget build(BuildContext context) {
     final isUser = message.role == MessageRole.user;
-
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md),
       child: Row(
@@ -341,18 +326,14 @@ class _MessageBubble extends StatelessWidget {
     );
   }
 }
-
 class _TypingIndicator extends StatefulWidget {
   const _TypingIndicator();
-
   @override
   State<_TypingIndicator> createState() => _TypingIndicatorState();
 }
-
 class _TypingIndicatorState extends State<_TypingIndicator>
     with SingleTickerProviderStateMixin {
   late AnimationController _ctrl;
-
   @override
   void initState() {
     super.initState();
@@ -360,13 +341,11 @@ class _TypingIndicatorState extends State<_TypingIndicator>
         vsync: this, duration: const Duration(milliseconds: 900))
       ..repeat();
   }
-
   @override
   void dispose() {
     _ctrl.dispose();
     super.dispose();
   }
-
   @override
   Widget build(BuildContext context) {
     return SizedBox(

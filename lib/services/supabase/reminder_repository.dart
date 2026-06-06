@@ -4,11 +4,9 @@ import '../../core/config/app_config.dart';
 import '../../core/errors/app_error.dart';
 import '../../models/reminder_model.dart';
 import 'supabase_service.dart';
-
 class ReminderRepository {
   final _client = SupabaseService.client;
   final _uuid = const Uuid();
-
   Future<List<ReminderModel>> getReminders(String familyId) async {
     try {
       final data = await _client
@@ -21,7 +19,6 @@ class ReminderRepository {
       throw StorageError(e.message);
     }
   }
-
   Future<ReminderModel> createReminder({
     required String familyId,
     required String title,
@@ -55,14 +52,12 @@ class ReminderRepository {
       throw StorageError(e.message);
     }
   }
-
   Future<void> updateStatus(String id, ReminderStatus status) async {
     await _client
         .from(AppConfig.tableReminders)
         .update({'status': status.name})
         .eq('id', id);
   }
-
   Future<void> snooze(String id, Duration by) async {
     final reminder = await _client
         .from(AppConfig.tableReminders)
@@ -75,11 +70,9 @@ class ReminderRepository {
         .update({'due_date': current.add(by).toIso8601String()})
         .eq('id', id);
   }
-
   Future<void> deleteReminder(String id) async {
     await _client.from(AppConfig.tableReminders).delete().eq('id', id);
   }
-
   ReminderModel _rowToModel(Map<String, dynamic> r) {
     return ReminderModel(
       id: r['id'] as String,

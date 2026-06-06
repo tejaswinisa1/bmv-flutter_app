@@ -1,11 +1,6 @@
-// Government Scheme Engine V1 — rule-based eligibility detection
-// TODO: Replace static rules with live data from scheme_rules Supabase table.
-
 import '../../models/document_model.dart';
 import '../../models/family_member_model.dart';
-
 enum SchemeEligibility { eligible, maybeEligible, missingDocuments, notEligible }
-
 class SchemeResult {
   final String name;
   final String category;
@@ -16,7 +11,6 @@ class SchemeResult {
   final List<String> applicationSteps;
   final String? sourceUrl;
   final double confidence;
-
   const SchemeResult({
     required this.name,
     required this.category,
@@ -28,49 +22,34 @@ class SchemeResult {
     this.sourceUrl,
     required this.confidence,
   });
-
   int get completionPercent {
     if (requiredDocuments.isEmpty) return 100;
     final have = requiredDocuments.length - missingDocuments.length;
     return ((have / requiredDocuments.length) * 100).round();
   }
 }
-
 class SchemeEngine {
-  // ── Check eligibility for all applicable schemes ─────────────────────────
   static List<SchemeResult> checkAll({
     required FamilyMemberModel member,
     required List<DocumentModel> memberDocuments,
   }) {
     final results = <SchemeResult>[];
-
-    // Rule 1: NSP Scholarship (students under 25)
     if ((member.age ?? 99) < 25 &&
         (member.relation == FamilyRelation.child ||
             member.relation == FamilyRelation.sibling ||
             member.relation == FamilyRelation.self)) {
       results.add(_checkScholarship(memberDocuments));
     }
-
-    // Rule 2: PM-JAY Ayushman Bharat (all members)
     results.add(_checkPmjay(memberDocuments));
-
-    // Rule 3: Senior citizen benefits (age >= 60)
     if ((member.age ?? 0) >= 60) {
       results.add(_checkSeniorCitizenScheme(memberDocuments));
     }
-
-    // Rule 4: Education fee reimbursement (children in school)
     if ((member.age ?? 99) < 22 &&
         member.relation == FamilyRelation.child) {
       results.add(_checkEducationReimbursement(memberDocuments));
     }
-
     return results.where((r) => r.eligibility != SchemeEligibility.notEligible).toList();
   }
-
-  // ── Individual scheme checks ──────────────────────────────────────────────
-
   static SchemeResult _checkScholarship(List<DocumentModel> docs) {
     const required = [
       'Aadhaar Card',
@@ -103,7 +82,6 @@ class SchemeEngine {
       confidence: 0.88,
     );
   }
-
   static SchemeResult _checkPmjay(List<DocumentModel> docs) {
     const required = ['Aadhaar Card', 'Ration Card or Income Proof'];
     final missing = _findMissing(docs, required);
@@ -127,7 +105,6 @@ class SchemeEngine {
       confidence: 0.82,
     );
   }
-
   static SchemeResult _checkSeniorCitizenScheme(List<DocumentModel> docs) {
     const required = ['Aadhaar Card', 'Age Proof', 'Bank Account Details'];
     final missing = _findMissing(docs, required);
@@ -150,7 +127,6 @@ class SchemeEngine {
       confidence: 0.79,
     );
   }
-
   static SchemeResult _checkEducationReimbursement(List<DocumentModel> docs) {
     const required = ['Aadhaar Card', 'School Admission Receipt', 'Marksheet'];
     final missing = _findMissing(docs, required);
@@ -173,19 +149,13 @@ class SchemeEngine {
       confidence: 0.72,
     );
   }
-
-  // ── Helpers ───────────────────────────────────────────────────────────────
-
   static List<String> _findMissing(
       List<DocumentModel> docs, List<String> required) {
     final docTitles = docs.map((d) => d.title.toLowerCase()).toSet();
     final docCategories = docs.map((d) => d.category).toSet();
-
     return required.where((req) {
       final r = req.toLowerCase();
-      // Check title match
       if (docTitles.any((t) => t.contains(r) || r.contains(t))) return false;
-      // Check category match
       if (r.contains('aadhaar') || r.contains('pan') || r.contains('id proof')) {
         if (docCategories.contains(DocumentCategory.identity)) return false;
       }

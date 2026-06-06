@@ -3,15 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/errors/app_error.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
-
 class AuthScreen extends ConsumerStatefulWidget {
   final VoidCallback onSuccess;
   const AuthScreen({super.key, required this.onSuccess});
-
   @override
   ConsumerState<AuthScreen> createState() => _AuthScreenState();
 }
-
 class _AuthScreenState extends ConsumerState<AuthScreen>
     with SingleTickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
@@ -23,7 +20,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
   bool _obscurePassword = true;
   String? _error;
   late TabController _tabCtrl;
-
   @override
   void initState() {
     super.initState();
@@ -35,7 +31,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
       });
     });
   }
-
   @override
   void dispose() {
     _nameCtrl.dispose();
@@ -44,11 +39,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
     _tabCtrl.dispose();
     super.dispose();
   }
-
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() { _loading = true; _error = null; });
-
     try {
       if (_isSignup) {
         await ref.read(authProvider.notifier).signUpWithSupabase(
@@ -66,7 +59,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
     } on AuthError catch (e) {
       setState(() => _error = e.message);
     } catch (e) {
-      // Offline/demo fallback — log in locally
       await ref.read(authProvider.notifier).loginLocal(
         name: _nameCtrl.text.trim().isNotEmpty
             ? _nameCtrl.text.trim()
@@ -78,7 +70,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
       if (mounted) setState(() => _loading = false);
     }
   }
-
   Future<void> _forgotPassword() async {
     if (_emailCtrl.text.trim().isEmpty) {
       setState(() => _error = 'Enter your email address first.');
@@ -97,7 +88,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
       setState(() => _error = 'Could not send reset email. Try again.');
     }
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -108,7 +98,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: AppSpacing.lg),
-              // Logo
               Container(
                 width: 60,
                 height: 60,
@@ -131,8 +120,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                     .copyWith(color: AppColors.textSecondary),
               ),
               const SizedBox(height: AppSpacing.xl),
-
-              // Tabs
               Container(
                 decoration: BoxDecoration(
                   color: AppColors.surfaceVariant,
@@ -160,8 +147,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),
-
-              // Form
               Form(
                 key: _formKey,
                 child: Column(
@@ -230,8 +215,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                   ],
                 ),
               ),
-
-              // Error message
               if (_error != null) ...[
                 const SizedBox(height: AppSpacing.md),
                 Container(
@@ -254,18 +237,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                   ),
                 ),
               ],
-
               const SizedBox(height: AppSpacing.xl),
-
-              // Submit
               _loading
                   ? const Center(child: CircularProgressIndicator())
                   : ElevatedButton(
                       onPressed: _submit,
                       child: Text(_isSignup ? 'Create Vault →' : 'Sign In →'),
                     ),
-
-              // Forgot password
               if (!_isSignup) ...[
                 const SizedBox(height: AppSpacing.md),
                 Center(
@@ -275,10 +253,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen>
                   ),
                 ),
               ],
-
               const SizedBox(height: AppSpacing.xl),
-
-              // Privacy note
               Container(
                 padding: const EdgeInsets.all(AppSpacing.md),
                 decoration: BoxDecoration(

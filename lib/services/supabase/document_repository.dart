@@ -7,30 +7,23 @@ import '../../core/errors/app_error.dart';
 import '../../core/utils/logger.dart';
 import '../../models/document_model.dart';
 import 'supabase_service.dart';
-
-/// Repository for all document CRUD and storage operations
 class DocumentRepository {
   final _client = SupabaseService.client;
   final _storage = SupabaseService.storage;
   final _uuid = const Uuid();
-
-  // ── Upload File to Supabase Storage ──────────────────────────────────────────
-  /// Uploads a file and returns the public URL
   Future<String> uploadFile({
     required File file,
     required String familyId,
   }) async {
     try {
-      final ext = p.extension(file.path).toLowerCase(); // e.g. ".pdf"
+      final ext = p.extension(file.path).toLowerCase(); 
       final fileName = '${_uuid.v4()}$ext';
       final storagePath = '$familyId/$fileName';
-
       await _storage.from(AppConfig.documentsBucket).upload(
             storagePath,
             file,
             fileOptions: const FileOptions(upsert: false),
           );
-
       final url = _storage
           .from(AppConfig.documentsBucket)
           .getPublicUrl(storagePath);
@@ -41,8 +34,6 @@ class DocumentRepository {
       throw StorageError('Upload failed: ${e.message}');
     }
   }
-
-  // ── Save Document to DB ────────────────────────────────────────────────────
   Future<DocumentModel> saveDocument({
     required String familyId,
     required String familyMemberId,
@@ -63,7 +54,6 @@ class DocumentRepository {
     final id = _uuid.v4();
     final now = DateTime.now().toIso8601String();
     final status = DocumentModel.computeStatus(expiryDate);
-
     final row = {
       'id': id,
       'family_id': familyId,
@@ -86,7 +76,6 @@ class DocumentRepository {
       'created_at': now,
       'updated_at': now,
     };
-
     try {
       final response = await _client
           .from(AppConfig.tableDocuments)
@@ -100,8 +89,6 @@ class DocumentRepository {
       throw StorageError('Save failed: ${e.message}');
     }
   }
-
-  // ── Fetch All Documents for a Family ──────────────────────────────────────
   Future<List<DocumentModel>> getDocuments(String familyId) async {
     try {
       final data = await _client
@@ -114,8 +101,6 @@ class DocumentRepository {
       throw StorageError('Fetch failed: ${e.message}');
     }
   }
-
-  // ── Get Single Document ────────────────────────────────────────────────────
   Future<DocumentModel?> getDocument(String id) async {
     try {
       final data = await _client
@@ -128,8 +113,6 @@ class DocumentRepository {
       throw StorageError('Fetch failed: ${e.message}');
     }
   }
-
-  // ── Update Document ────────────────────────────────────────────────────────
   Future<DocumentModel> updateDocument({
     required String id,
     String? title,
@@ -155,7 +138,6 @@ class DocumentRepository {
     }
     if (notes != null) updates['notes'] = notes;
     if (isVerified != null) updates['is_verified'] = isVerified;
-
     try {
       final response = await _client
           .from(AppConfig.tableDocuments)
@@ -168,11 +150,8 @@ class DocumentRepository {
       throw StorageError('Update failed: ${e.message}');
     }
   }
-
-  // ── Delete Document ────────────────────────────────────────────────────────
   Future<void> deleteDocument(String id) async {
     try {
-      // Also remove the file from storage
       final doc = await getDocument(id);
       if (doc?.filePath != null) {
         final storagePath = Uri.parse(doc!.filePath!).pathSegments.last;
@@ -189,8 +168,6 @@ class DocumentRepository {
       throw StorageError('Delete failed: ${e.message}');
     }
   }
-
-  // ── Map DB row → DocumentModel ──────────────────────────────────────────────
   DocumentModel _rowToModel(Map<String, dynamic> r) {
     return DocumentModel(
       id: r['id'] as String,
@@ -214,14 +191,12 @@ class DocumentRepository {
       notes: r['notes'] as String?,
     );
   }
-
   DocumentCategory _categoryFromString(String? s) {
     return DocumentCategory.values.firstWhere(
       (e) => e.name == s,
       orElse: () => DocumentCategory.identity,
     );
   }
-
   DocumentStatus _statusFromString(String? s) {
     return DocumentStatus.values.firstWhere(
       (e) => e.name == s,

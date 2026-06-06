@@ -5,32 +5,26 @@ import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/document_card.dart';
 import '../widgets/empty_state.dart';
-
 class VaultScreen extends ConsumerStatefulWidget {
   final void Function(String) onDocumentTap;
   final VoidCallback onUpload;
-
   const VaultScreen({
     super.key,
     required this.onDocumentTap,
     required this.onUpload,
   });
-
   @override
   ConsumerState<VaultScreen> createState() => _VaultScreenState();
 }
-
 class _VaultScreenState extends ConsumerState<VaultScreen> {
   final _searchCtrl = TextEditingController();
-
   @override
   void dispose() {
     _searchCtrl.dispose();
     super.dispose();
   }
-
   static const _categories = [
-    null, // All
+    null, 
     DocumentCategory.identity,
     DocumentCategory.finance,
     DocumentCategory.insurance,
@@ -40,12 +34,10 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
     DocumentCategory.bills,
     DocumentCategory.legal,
   ];
-
   @override
   Widget build(BuildContext context) {
     final selected = ref.watch(selectedCategoryProvider);
     final filtered = ref.watch(filteredDocumentsProvider);
-
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -60,7 +52,6 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
       ),
       body: Column(
         children: [
-          // ── Search bar ────────────────────────────────────────────────────
           Padding(
             padding: const EdgeInsets.fromLTRB(
                 AppSpacing.md, AppSpacing.md, AppSpacing.md, 0),
@@ -83,7 +74,6 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
                   ref.read(searchQueryProvider.notifier).state = v,
             ),
           ),
-          // ── Category chips ────────────────────────────────────────────────
           SizedBox(
             height: 52,
             child: ListView.separated(
@@ -118,7 +108,6 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
               },
             ),
           ),
-          // ── Count label ───────────────────────────────────────────────────
           Padding(
             padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.md, vertical: 4),
@@ -131,7 +120,6 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
               ],
             ),
           ),
-          // ── Document grid ─────────────────────────────────────────────────
           Expanded(
             child: filtered.isEmpty
                 ? EmptyState(

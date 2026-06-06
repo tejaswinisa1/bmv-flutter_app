@@ -1,14 +1,8 @@
-// V2 Mock Data — 50 realistic documents across 5 family members
-// Family: Father (Ravi), Mother (Lakshmi), Daughter (Ananya), Grandmother (Savitri), Home
-
 import '../models/document_model.dart';
 import '../models/family_member_model.dart';
 import '../models/reminder_model.dart';
 import '../models/notification_model.dart';
-
 class MockData {
-  // ─── Family Members ──────────────────────────────────────────────────────────
-
   static final List<FamilyMemberModel> familyMembers = [
     FamilyMemberModel(
       id: 'fm_ravi',
@@ -45,12 +39,7 @@ class MockData {
       createdAt: DateTime(2024, 1, 1),
     ),
   ];
-
-  // ─── Documents (50 realistic records) ────────────────────────────────────────
-
   static final List<DocumentModel> documents = [
-    // ── RAVI KUMAR (Father) ────────────────────────────────────────────────────
-
     DocumentModel(
       id: 'doc_aadhaar_ravi',
       title: 'Aadhaar Card',
@@ -235,9 +224,6 @@ class MockData {
       updatedAt: DateTime(2024, 6, 2),
       notes: 'TCS Technologies — employer TDS certificate',
     ),
-
-    // ── LAKSHMI KUMAR (Mother) ─────────────────────────────────────────────────
-
     DocumentModel(
       id: 'doc_aadhaar_lakshmi',
       title: 'Aadhaar Card',
@@ -372,9 +358,6 @@ class MockData {
       updatedAt: DateTime(2024, 2, 1),
       notes: 'Balance: ₹4.2 lakh — matures 2033',
     ),
-
-    // ── ANANYA KUMAR (Daughter) ────────────────────────────────────────────────
-
     DocumentModel(
       id: 'doc_aadhaar_ananya',
       title: 'Aadhaar Card',
@@ -494,9 +477,6 @@ class MockData {
       createdAt: DateTime(2024, 1, 7),
       updatedAt: DateTime(2024, 1, 7),
     ),
-
-    // ── SAVITRI DEVI (Grandmother) ─────────────────────────────────────────────
-
     DocumentModel(
       id: 'doc_aadhaar_savitri',
       title: 'Aadhaar Card',
@@ -632,9 +612,6 @@ class MockData {
       updatedAt: DateTime(2024, 2, 1),
       notes: 'Registered will — district court Bangalore',
     ),
-
-    // ── HOME / HOUSEHOLD ───────────────────────────────────────────────────────
-
     DocumentModel(
       id: 'doc_electricity',
       title: 'Electricity Bill (May)',
@@ -779,9 +756,6 @@ class MockData {
       notes: 'Samsung 580L — 5 year compressor warranty',
     ),
   ];
-
-  // ─── Reminders ───────────────────────────────────────────────────────────────
-
   static final List<ReminderModel> reminders = [
     ReminderModel(
       id: 'rem_001',
@@ -897,9 +871,6 @@ class MockData {
       createdAt: DateTime.now().subtract(const Duration(days: 30)),
     ),
   ];
-
-  // ─── Notifications ────────────────────────────────────────────────────────────
-
   static final List<NotificationModel> notifications = [
     NotificationModel(
       id: 'notif_001',

@@ -5,16 +5,13 @@ import '../models/notification_model.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/empty_state.dart';
-
 class NotificationsScreen extends ConsumerWidget {
   const NotificationsScreen({super.key});
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notifications = ref.watch(notificationsProvider);
     final unread = notifications.where((n) => !n.isRead).toList();
     final read = notifications.where((n) => n.isRead).toList();
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Notifications'),
@@ -74,14 +71,11 @@ class NotificationsScreen extends ConsumerWidget {
     );
   }
 }
-
 class _NotificationTile extends StatelessWidget {
   final NotificationModel notification;
   final VoidCallback onTap;
-
   const _NotificationTile(
       {required this.notification, required this.onTap});
-
   Color get _typeColor => switch (notification.type) {
         NotificationType.renewalAlert => AppColors.warning,
         NotificationType.missingDocument => AppColors.info,
@@ -90,7 +84,6 @@ class _NotificationTile extends StatelessWidget {
         NotificationType.reminder => AppColors.secondary,
         NotificationType.aiInsight => AppColors.primary,
       };
-
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -196,7 +189,6 @@ class _NotificationTile extends StatelessWidget {
       ),
     );
   }
-
   String _timeAgo(DateTime dt) {
     final diff = DateTime.now().difference(dt);
     if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';

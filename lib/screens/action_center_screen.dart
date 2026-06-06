@@ -6,41 +6,33 @@ import '../models/opportunity_model.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/empty_state.dart';
-
 class ActionCenterScreen extends ConsumerStatefulWidget {
   const ActionCenterScreen({super.key});
-
   @override
   ConsumerState<ActionCenterScreen> createState() =>
       _ActionCenterScreenState();
 }
-
 class _ActionCenterScreenState extends ConsumerState<ActionCenterScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabs;
-
   @override
   void initState() {
     super.initState();
     _tabs = TabController(length: 3, vsync: this);
   }
-
   @override
   void dispose() {
     _tabs.dispose();
     super.dispose();
   }
-
   @override
   Widget build(BuildContext context) {
     final actions = ref.watch(activeActionsProvider);
     final opportunities = ref.watch(activeOpportunitiesProvider);
-
     final critical =
         actions.where((a) => a.priority == ActionPriority.critical).toList();
     final upcoming =
         actions.where((a) => a.priority == ActionPriority.upcoming).toList();
-
     return Scaffold(
       appBar: AppBar(
         title: Column(
@@ -89,20 +81,15 @@ class _ActionCenterScreenState extends ConsumerState<ActionCenterScreen>
     );
   }
 }
-
-// ─── Action List ─────────────────────────────────────────────────────────────
-
 class _ActionList extends ConsumerWidget {
   final List<ActionItem> items;
   final String emptyTitle, emptySubtitle, emptyEmoji;
-
   const _ActionList({
     required this.items,
     required this.emptyTitle,
     required this.emptySubtitle,
     required this.emptyEmoji,
   });
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (items.isEmpty) {
@@ -125,18 +112,15 @@ class _ActionList extends ConsumerWidget {
     );
   }
 }
-
 class _ActionItemCard extends StatelessWidget {
   final ActionItem item;
   final VoidCallback onDismiss;
   const _ActionItemCard({required this.item, required this.onDismiss});
-
   Color get _color => switch (item.priority) {
         ActionPriority.critical => AppColors.danger,
         ActionPriority.upcoming => AppColors.warning,
         ActionPriority.opportunity => AppColors.safe,
       };
-
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -147,7 +131,6 @@ class _ActionItemCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          // Priority stripe
           Container(
             height: 4,
             decoration: BoxDecoration(
@@ -211,7 +194,6 @@ class _ActionItemCard extends StatelessWidget {
                 Text(item.description,
                     style: AppTextStyles.bodySmall, maxLines: 2),
                 const SizedBox(height: AppSpacing.sm),
-                // Impact badge
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -267,13 +249,9 @@ class _ActionItemCard extends StatelessWidget {
     );
   }
 }
-
-// ─── Opportunity List ─────────────────────────────────────────────────────────
-
 class _OpportunityList extends ConsumerWidget {
   final List<OpportunityModel> opportunities;
   const _OpportunityList({required this.opportunities});
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (opportunities.isEmpty) {
@@ -299,12 +277,10 @@ class _OpportunityList extends ConsumerWidget {
     );
   }
 }
-
 class _OpportunityCard extends StatelessWidget {
   final OpportunityModel opp;
   final VoidCallback onDismiss;
   const _OpportunityCard({required this.opp, required this.onDismiss});
-
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -378,7 +354,6 @@ class _OpportunityCard extends StatelessWidget {
               children: [
                 Text(opp.description, style: AppTextStyles.bodyMedium),
                 const SizedBox(height: AppSpacing.sm),
-                // Benefit pill
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 5),

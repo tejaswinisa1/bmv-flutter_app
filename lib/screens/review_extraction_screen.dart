@@ -11,31 +11,25 @@ import '../services/intelligence/document_intelligence_service.dart';
 import '../services/intelligence/reminder_engine.dart';
 import '../services/supabase/supabase_service.dart';
 import '../theme/app_theme.dart';
-
 class ReviewExtractionScreen extends ConsumerStatefulWidget {
   final File file;
-  final String source; // 'camera' | 'gallery' | 'pdf'
+  final String source; 
   final VoidCallback onSaved;
-
   const ReviewExtractionScreen({
     super.key,
     required this.file,
     required this.source,
     required this.onSaved,
   });
-
   @override
   ConsumerState<ReviewExtractionScreen> createState() =>
       _ReviewExtractionScreenState();
 }
-
 class _ReviewExtractionScreenState
     extends ConsumerState<ReviewExtractionScreen> {
   bool _extracting = true;
   bool _saving = false;
   String? _errorMsg;
-
-  // Extracted + editable fields
   late TextEditingController _titleCtrl;
   late TextEditingController _holderCtrl;
   late TextEditingController _numberCtrl;
@@ -45,10 +39,8 @@ class _ReviewExtractionScreenState
   DateTime? _issueDate;
   DateTime? _expiryDate;
   double _confidence = 0.5;
-
   final _ocr = OcrService();
   final _intel = DocumentIntelligenceService();
-
   @override
   void initState() {
     super.initState();
@@ -58,7 +50,6 @@ class _ReviewExtractionScreenState
     _notesCtrl = TextEditingController();
     _runExtraction();
   }
-
   @override
   void dispose() {
     _titleCtrl.dispose();
@@ -68,15 +59,10 @@ class _ReviewExtractionScreenState
     _ocr.dispose();
     super.dispose();
   }
-
   Future<void> _runExtraction() async {
     try {
-      // Step 1: OCR
       final text = await _ocr.extractText(widget.file);
-
-      // Step 2: Classify + extract
       final result = _intel.analyze(text);
-
       if (!mounted) return;
       setState(() {
         _category = result.category;
@@ -86,11 +72,8 @@ class _ReviewExtractionScreenState
         _issueDate = result.issueDate;
         _expiryDate = result.expiryDate;
         _confidence = result.confidenceScore;
-
-        // Pre-select first family member
         final members = ref.read(familyMembersProvider);
         if (members.isNotEmpty) _familyMemberId = members.first.id;
-
         _extracting = false;
       });
     } catch (e) {
@@ -104,11 +87,9 @@ class _ReviewExtractionScreenState
       });
     }
   }
-
   Future<void> _save() async {
     if (_titleCtrl.text.trim().isEmpty) return;
     setState(() => _saving = true);
-
     try {
       final members = ref.read(familyMembersProvider);
       final member = members.firstWhere(
@@ -118,18 +99,14 @@ class _ReviewExtractionScreenState
       final familyId = ref.read(familyIdProvider);
       final uuid = const Uuid().v4();
       String fileUrl = '';
-
-      // Upload file to Supabase Storage if authenticated
       if (SupabaseService.isAuthenticated && familyId != null) {
         try {
           final repo = ref.read(documentRepoProvider);
           fileUrl = await repo.uploadFile(
               file: widget.file, familyId: familyId);
         } catch (_) {
-          // Continue without remote upload in offline/demo mode
         }
       }
-
       final doc = DocumentModel(
         id: uuid,
         title: _titleCtrl.text.trim(),
@@ -151,16 +128,11 @@ class _ReviewExtractionScreenState
         updatedAt: DateTime.now(),
         notes: _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim(),
       );
-
-      // Save locally + to Supabase if online
       await ref.read(documentsProvider.notifier).addDocument(doc);
-
-      // Auto-generate reminder if expiry date found
       final reminder = ReminderEngine.generateFor(doc);
       if (reminder != null) {
         ref.read(remindersProvider.notifier).addReminder(reminder);
       }
-
       widget.onSaved();
     } catch (e) {
       setState(() {
@@ -169,7 +141,6 @@ class _ReviewExtractionScreenState
       });
     }
   }
-
   Future<void> _pickDate(bool isExpiry) async {
     final init = isExpiry
         ? (_expiryDate ?? DateTime.now().add(const Duration(days: 365)))
@@ -196,7 +167,6 @@ class _ReviewExtractionScreenState
       });
     }
   }
-
   @override
   Widget build(BuildContext context) {
     if (_extracting) {
@@ -223,9 +193,7 @@ class _ReviewExtractionScreenState
         ),
       );
     }
-
     final members = ref.watch(familyMembersProvider);
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Review & Save'),
@@ -241,7 +209,6 @@ class _ReviewExtractionScreenState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Error banner
             if (_errorMsg != null)
               Container(
                 padding: const EdgeInsets.all(AppSpacing.md),
@@ -260,8 +227,6 @@ class _ReviewExtractionScreenState
                   ],
                 ),
               ),
-
-            // AI info banner
             Container(
               padding: const EdgeInsets.all(AppSpacing.md),
               decoration: BoxDecoration(
@@ -284,8 +249,6 @@ class _ReviewExtractionScreenState
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-
-            // Document type
             const _FieldLabel('Document title'),
             TextField(
               controller: _titleCtrl,
@@ -293,8 +256,6 @@ class _ReviewExtractionScreenState
               textCapitalization: TextCapitalization.words,
             ),
             const SizedBox(height: AppSpacing.md),
-
-            // Category
             const _FieldLabel('Category'),
             DropdownButtonFormField<DocumentCategory>(
               initialValue: _category,
@@ -307,8 +268,6 @@ class _ReviewExtractionScreenState
               onChanged: (v) => setState(() => _category = v!),
             ),
             const SizedBox(height: AppSpacing.md),
-
-            // Family member
             if (members.isNotEmpty) ...[
               const _FieldLabel('Family member'),
               DropdownButtonFormField<String>(
@@ -323,8 +282,6 @@ class _ReviewExtractionScreenState
               ),
               const SizedBox(height: AppSpacing.md),
             ],
-
-            // Holder name
             const _FieldLabel('Holder name'),
             TextField(
               controller: _holderCtrl,
@@ -332,8 +289,6 @@ class _ReviewExtractionScreenState
               textCapitalization: TextCapitalization.words,
             ),
             const SizedBox(height: AppSpacing.md),
-
-            // Document number
             const _FieldLabel('Document number'),
             TextField(
               controller: _numberCtrl,
@@ -341,8 +296,6 @@ class _ReviewExtractionScreenState
                   const InputDecoration(hintText: 'e.g. XXXX XXXX 1234'),
             ),
             const SizedBox(height: AppSpacing.md),
-
-            // Dates
             Row(
               children: [
                 Expanded(
@@ -376,8 +329,6 @@ class _ReviewExtractionScreenState
               ],
             ),
             const SizedBox(height: AppSpacing.md),
-
-            // Notes
             const _FieldLabel('Notes (optional)'),
             TextField(
               controller: _notesCtrl,
@@ -385,8 +336,6 @@ class _ReviewExtractionScreenState
               maxLines: 2,
             ),
             const SizedBox(height: AppSpacing.xl),
-
-            // Save button
             _saving
                 ? const Center(child: CircularProgressIndicator())
                 : ElevatedButton.icon(
@@ -401,9 +350,6 @@ class _ReviewExtractionScreenState
     );
   }
 }
-
-// ─── Sub-widgets ──────────────────────────────────────────────────────────────
-
 class _FieldLabel extends StatelessWidget {
   final String text;
   const _FieldLabel(this.text);
@@ -413,20 +359,17 @@ class _FieldLabel extends StatelessWidget {
         child: Text(text, style: AppTextStyles.labelMedium),
       );
 }
-
 class _DateTile extends StatelessWidget {
   final DateTime? date;
   final String hint;
   final VoidCallback onTap;
   final bool highlightExpiry;
-
   const _DateTile({
     required this.date,
     required this.hint,
     required this.onTap,
     this.highlightExpiry = false,
   });
-
   @override
   Widget build(BuildContext context) {
     Color? borderColor;
@@ -436,7 +379,6 @@ class _DateTile extends StatelessWidget {
         borderColor = AppColors.danger;
       } else if (days <= 30) borderColor = AppColors.warning;
     }
-
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -469,11 +411,9 @@ class _DateTile extends StatelessWidget {
     );
   }
 }
-
 class _ConfidenceBadge extends StatelessWidget {
   final double score;
   const _ConfidenceBadge({required this.score});
-
   @override
   Widget build(BuildContext context) {
     final pct = (score * 100).round();

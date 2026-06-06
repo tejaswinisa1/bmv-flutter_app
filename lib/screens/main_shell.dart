@@ -9,26 +9,18 @@ import 'vault_screen.dart';
 import 'action_center_screen.dart';
 import 'ai_assistant_screen.dart';
 import 'settings_screen.dart';
-
-/// MainShell — bottom nav with 5 tabs.
-/// Uses internal state for tab switching; go_router handles full-screen pushes.
 class MainShell extends ConsumerStatefulWidget {
   final VoidCallback onLogout;
-
   const MainShell({super.key, required this.onLogout});
-
   @override
   ConsumerState<MainShell> createState() => _MainShellState();
 }
-
 class _MainShellState extends ConsumerState<MainShell> {
   int _tab = 0;
-
   void _goTab(int index) {
     if (_tab == index) return;
     setState(() => _tab = index);
   }
-
   Widget _buildBody() => switch (_tab) {
         0 => DashboardScreen(
             onNavigate: _goTab,
@@ -54,11 +46,9 @@ class _MainShellState extends ConsumerState<MainShell> {
           ),
         _ => const SizedBox.shrink(),
       };
-
   @override
   Widget build(BuildContext context) {
     final unread = ref.watch(unreadNotificationCountProvider);
-
     return Scaffold(
       body: AnimatedSwitcher(
         duration: const Duration(milliseconds: 200),
@@ -76,26 +66,20 @@ class _MainShellState extends ConsumerState<MainShell> {
     );
   }
 }
-
-// ── Bottom Nav ────────────────────────────────────────────────────────────────
-
 class _BottomNav extends StatelessWidget {
   final int selectedIndex;
   final int unreadCount;
   final void Function(int) onTab;
   final VoidCallback onAdd;
-
   const _BottomNav({
     required this.selectedIndex,
     required this.unreadCount,
     required this.onTab,
     required this.onAdd,
   });
-
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return Container(
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkSurface : AppColors.surface,
@@ -133,7 +117,6 @@ class _BottomNav extends StatelessWidget {
                 selected: selectedIndex == 1,
                 onTap: () => onTab(1),
               ),
-              // Centre FAB
               Expanded(
                 child: GestureDetector(
                   onTap: onAdd,
@@ -198,13 +181,11 @@ class _BottomNav extends StatelessWidget {
     );
   }
 }
-
 class _NavItem extends StatelessWidget {
   final IconData icon, activeIcon;
   final String label;
   final bool selected;
   final VoidCallback onTap;
-
   const _NavItem({
     required this.icon,
     required this.activeIcon,
@@ -212,14 +193,12 @@ class _NavItem extends StatelessWidget {
     required this.selected,
     required this.onTap,
   });
-
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     const activeColor   = AppColors.primary;
     final inactiveColor =
         isDark ? AppColors.darkTextTertiary : AppColors.textTertiary;
-
     return Expanded(
       child: GestureDetector(
         onTap: onTap,

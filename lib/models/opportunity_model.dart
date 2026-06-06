@@ -1,6 +1,3 @@
-// Opportunity model — detected financial/social benefits the family may claim
-// Detected by OpportunityService using rule-based logic
-
 enum OpportunityType {
   scholarship,
   govtScheme,
@@ -10,7 +7,6 @@ enum OpportunityType {
   reimbursement,
   healthBenefit,
 }
-
 extension OpportunityTypeExtension on OpportunityType {
   String get displayName {
     switch (this) {
@@ -30,7 +26,6 @@ extension OpportunityTypeExtension on OpportunityType {
         return 'Health Benefit';
     }
   }
-
   String get emoji {
     switch (this) {
       case OpportunityType.scholarship:
@@ -50,7 +45,6 @@ extension OpportunityTypeExtension on OpportunityType {
     }
   }
 }
-
 class OpportunityModel {
   final String id;
   final String title;
@@ -62,7 +56,6 @@ class OpportunityModel {
   final List<String> requiredActions;
   final bool isDismissed;
   final DateTime detectedAt;
-
   const OpportunityModel({
     required this.id,
     required this.title,
@@ -75,7 +68,6 @@ class OpportunityModel {
     this.isDismissed = false,
     required this.detectedAt,
   });
-
   OpportunityModel copyWith({
     bool? isDismissed,
   }) {

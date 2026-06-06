@@ -1,7 +1,4 @@
-// Privacy settings — per-user AI and document privacy controls
-
 enum DocumentVisibility { privateToMe, sharedWithFamily, emergencyOnly }
-
 class PrivacySettings {
   final String userId;
   final bool allowAiSummaries;
@@ -9,9 +6,8 @@ class PrivacySettings {
   final bool allowOpportunityDetection;
   final bool allowAnalytics;
   final bool sensitiveDocumentBlur;
-  final int autoLockMinutes; // 0 = disabled
+  final int autoLockMinutes; 
   final DateTime updatedAt;
-
   const PrivacySettings({
     required this.userId,
     this.allowAiSummaries       = true,
@@ -22,7 +18,6 @@ class PrivacySettings {
     this.autoLockMinutes        = 5,
     required this.updatedAt,
   });
-
   PrivacySettings copyWith({
     bool? allowAiSummaries,
     bool? allowAiAssistant,
@@ -41,10 +36,8 @@ class PrivacySettings {
         autoLockMinutes:           autoLockMinutes           ?? this.autoLockMinutes,
         updatedAt:                 DateTime.now(),
       );
-
   factory PrivacySettings.defaults(String userId) => PrivacySettings(
         userId: userId, updatedAt: DateTime.now());
-
   Map<String, dynamic> toJson() => {
         'userId':                    userId,
         'allowAiSummaries':          allowAiSummaries,
@@ -55,7 +48,6 @@ class PrivacySettings {
         'autoLockMinutes':           autoLockMinutes,
         'updatedAt':                 updatedAt.toIso8601String(),
       };
-
   factory PrivacySettings.fromJson(Map<String, dynamic> j) => PrivacySettings(
         userId:                    j['userId'] as String,
         allowAiSummaries:          j['allowAiSummaries'] as bool?          ?? true,

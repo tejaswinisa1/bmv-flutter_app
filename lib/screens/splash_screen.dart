@@ -1,20 +1,16 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
-
 class SplashScreen extends StatefulWidget {
   final VoidCallback onComplete;
   const SplashScreen({super.key, required this.onComplete});
-
   @override
   State<SplashScreen> createState() => _SplashScreenState();
 }
-
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _ctrl;
   late Animation<double> _fadeAnim;
   late Animation<double> _scaleAnim;
-
   @override
   void initState() {
     super.initState();
@@ -27,13 +23,11 @@ class _SplashScreenState extends State<SplashScreen>
     Future.delayed(const Duration(seconds: 2, milliseconds: 800),
         widget.onComplete);
   }
-
   @override
   void dispose() {
     _ctrl.dispose();
     super.dispose();
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -54,7 +48,6 @@ class _SplashScreenState extends State<SplashScreen>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Logo
                     Container(
                       width: 100,
                       height: 100,

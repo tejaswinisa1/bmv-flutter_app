@@ -1,18 +1,11 @@
-// Knowledge Graph Service — local in-memory graph of family document relationships
-// Entities: FamilyMember, Document, Deadline, Action, Eligibility
-// Relationships: owns, expires, requires, enables
-// TODO: Persist graph to SQLite/Hive for production
-
 import '../models/document_model.dart';
 import '../models/family_member_model.dart';
 import '../models/reminder_model.dart';
 import '../models/action_item_model.dart';
 import '../models/timeline_event_model.dart';
-
 class KnowledgeGraphService {
   List<DocumentModel> _documents = [];
   List<FamilyMemberModel> _members = [];
-
   void update({
     required List<DocumentModel> documents,
     required List<FamilyMemberModel> members,
@@ -20,17 +13,10 @@ class KnowledgeGraphService {
   }) {
     _documents = documents;
     _members = members;
-    // reminders available for future reminder-graph queries
   }
-
-  // ─── Graph Queries ───────────────────────────────────────────────────────────
-
-  /// Documents owned by a specific family member
   List<DocumentModel> getDocumentsByPerson(String memberId) {
     return _documents.where((d) => d.familyMemberId == memberId).toList();
   }
-
-  /// Documents expiring within [days] days
   List<DocumentModel> getExpiringDocuments({int days = 30}) {
     final cutoff = DateTime.now().add(Duration(days: days));
     return _documents.where((d) {
@@ -39,16 +25,11 @@ class KnowledgeGraphService {
     }).toList()
       ..sort((a, b) => a.expiryDate!.compareTo(b.expiryDate!));
   }
-
-  /// Documents that have already expired
   List<DocumentModel> getExpiredDocuments() {
     return _documents
         .where((d) => d.status == DocumentStatus.expired)
         .toList();
   }
-
-  /// Determine which key documents are missing per member
-  /// Returns map: memberId → list of missing document titles
   Map<String, List<String>> getMissingDocuments() {
     final missing = <String, List<String>>{};
     for (final member in _members) {
@@ -57,21 +38,16 @@ class KnowledgeGraphService {
       final categories =
           memberDocs.map((d) => d.category).toSet();
       final missingList = <String>[];
-
-      // Every adult should have identity documents
       if (!categories.contains(DocumentCategory.identity)) {
         missingList.add('Aadhaar / PAN Card');
       }
-      // Everyone should have at least one insurance
       if (!categories.contains(DocumentCategory.insurance)) {
         missingList.add('Health Insurance');
       }
-      // Adults over 40 should have medical reports
       if ((member.age ?? 0) > 40 &&
           !categories.contains(DocumentCategory.medical)) {
         missingList.add('Health Checkup Report');
       }
-      // Children should have education docs
       if (member.relation == FamilyRelation.child &&
           !categories.contains(DocumentCategory.education)) {
         missingList.add('School / Education Certificate');
@@ -82,14 +58,11 @@ class KnowledgeGraphService {
     }
     return missing;
   }
-
-  /// Document completeness score 0–100 for a member
   int completenessScore(String memberId) {
     final member =
         _members.firstWhere((m) => m.id == memberId, orElse: () => _members.first);
     final memberDocs = getDocumentsByPerson(memberId);
     final categories = memberDocs.map((d) => d.category).toSet();
-
     final required = <DocumentCategory>[
       DocumentCategory.identity,
       DocumentCategory.insurance,
@@ -98,36 +71,28 @@ class KnowledgeGraphService {
     if (member.relation == FamilyRelation.child) {
       required.add(DocumentCategory.education);
     }
-
     if (required.isEmpty) return 100;
     final present = required.where((c) => categories.contains(c)).length;
     return ((present / required.length) * 100).round();
   }
-
-  /// Family-wide completeness
   int familyCompletenessScore() {
     final realMembers = _members.where((m) => m.id != 'fm_home').toList();
     if (realMembers.isEmpty) return 0;
     final scores = realMembers.map((m) => completenessScore(m.id));
     return scores.reduce((a, b) => a + b) ~/ realMembers.length;
   }
-
-  /// Overall family health score (weighted: completeness + no expired + no missing)
   int familyHealthScore() {
     final completeness = familyCompletenessScore();
     final expiredCount = getExpiredDocuments().length;
     final expiringSoonCount = getExpiringDocuments(days: 30).length;
     final missingCount =
         getMissingDocuments().values.fold(0, (s, l) => s + l.length);
-
     int score = completeness;
     score -= (expiredCount * 10).clamp(0, 30);
     score -= (expiringSoonCount * 5).clamp(0, 20);
     score -= (missingCount * 5).clamp(0, 20);
     return score.clamp(0, 100);
   }
-
-  /// Compliance score — % of non-expired critical documents
   int complianceScore() {
     final critical = _documents.where(
       (d) =>
@@ -140,12 +105,8 @@ class KnowledgeGraphService {
         .length;
     return ((compliant / critical.length) * 100).round();
   }
-
-  /// Get upcoming actions to surface on dashboard
   List<ActionItem> getUpcomingActions() {
     final actions = <ActionItem>[];
-
-    // Expiring documents → renewal actions
     for (final doc in getExpiringDocuments(days: 60)) {
       final days = doc.expiryDate!.difference(DateTime.now()).inDays;
       final priority =
@@ -165,8 +126,6 @@ class KnowledgeGraphService {
         linkedDocumentId: doc.id,
       ));
     }
-
-    // Missing documents → upload actions
     final missing = getMissingDocuments();
     for (final entry in missing.entries) {
       final member =
@@ -184,24 +143,17 @@ class KnowledgeGraphService {
         ));
       }
     }
-
-    // Sort: critical first, then by due date
     actions.sort((a, b) {
       if (a.priority.index != b.priority.index) {
         return a.priority.index.compareTo(b.priority.index);
       }
       return a.daysUntilDue.compareTo(b.daysUntilDue);
     });
-
     return actions;
   }
-
-  /// Build dynamic family timeline
   List<TimelineEvent> buildTimeline() {
     final events = <TimelineEvent>[];
     final now = DateTime.now();
-
-    // Past: documents added
     for (final doc in _documents) {
       events.add(TimelineEvent(
         id: 'evt_added_${doc.id}',
@@ -213,8 +165,6 @@ class KnowledgeGraphService {
         isFuture: false,
       ));
     }
-
-    // Future: document expirations
     for (final doc in _documents) {
       if (doc.expiryDate != null && doc.expiryDate!.isAfter(now)) {
         events.add(TimelineEvent(
@@ -228,8 +178,6 @@ class KnowledgeGraphService {
         ));
       }
     }
-
-    // Past: already expired
     for (final doc in _documents) {
       if (doc.expiryDate != null && doc.expiryDate!.isBefore(now)) {
         events.add(TimelineEvent(
@@ -243,12 +191,9 @@ class KnowledgeGraphService {
         ));
       }
     }
-
     events.sort((a, b) => a.date.compareTo(b.date));
     return events;
   }
-
-  /// Passport checklist completion
   Map<String, bool> getPassportChecklist(String memberId) {
     final docs = getDocumentsByPerson(memberId);
     final categories = docs.map((d) => d.category).toSet();
@@ -261,12 +206,8 @@ class KnowledgeGraphService {
       'Photo': docs.any((d) => d.title.toLowerCase().contains('photo')),
     };
   }
-
-  /// Smart AI response that reads live data (not hardcoded)
   String generateAiResponse(String query) {
     final q = query.toLowerCase();
-
-    // Expiry queries
     if (q.contains('expir') || q.contains('renew') || q.contains('this month')) {
       final expiring = getExpiringDocuments(days: 30);
       final expired = getExpiredDocuments();
@@ -291,8 +232,6 @@ class KnowledgeGraphService {
       sb.writeln('\n💡 Tip: Go to Action Center to take action on these.');
       return sb.toString();
     }
-
-    // Member-specific queries
     for (final member in _members) {
       final firstName = member.name.split(' ').first.toLowerCase();
       final relation = member.relation.displayName.toLowerCase();
@@ -326,8 +265,6 @@ class KnowledgeGraphService {
         return sb.toString();
       }
     }
-
-    // Missing documents
     if (q.contains('missing') || q.contains('incomplete') || q.contains('need')) {
       final missing = getMissingDocuments();
       if (missing.isEmpty) {
@@ -347,8 +284,6 @@ class KnowledgeGraphService {
       sb.writeln('💡 Upload missing documents from the + button on the home screen.');
       return sb.toString();
     }
-
-    // Insurance queries
     if (q.contains('insurance')) {
       final insurance = _documents
           .where((d) => d.category == DocumentCategory.insurance)
@@ -372,8 +307,6 @@ class KnowledgeGraphService {
       }
       return sb.toString();
     }
-
-    // Passport / requirement queries
     if (q.contains('passport') || q.contains('visa')) {
       final realMembers = _members.where((m) => m.id != 'fm_home').toList();
       final sb = StringBuffer();
@@ -389,8 +322,6 @@ class KnowledgeGraphService {
       }
       return sb.toString();
     }
-
-    // Summary / overview
     if (q.contains('summar') || q.contains('overview') || q.contains('total')) {
       final sb = StringBuffer();
       sb.writeln('📊 **Family Vault Summary:**\n');
@@ -406,8 +337,6 @@ class KnowledgeGraphService {
       sb.writeln('❌ Expired: ${_documents.where((d) => d.status == DocumentStatus.expired).length}');
       return sb.toString();
     }
-
-    // This month's tasks
     if (q.contains('this month') || q.contains('todo') || q.contains('should i do')) {
       final actions = getUpcomingActions().take(5).toList();
       if (actions.isEmpty) {
@@ -423,16 +352,12 @@ class KnowledgeGraphService {
       }
       return sb.toString();
     }
-
-    // Default
     final score = familyHealthScore();
     final expiring = getExpiringDocuments(days: 30).length;
     return '''🤖 Namaste! Here's your family vault at a glance:
-
 🏅 **Family Health Score: $score/100**
 📁 Documents: ${_documents.length}
 ⚠️ Needs attention: $expiring document${expiring == 1 ? "" : "s"} expiring soon
-
 You can ask me:
 • "What expires this month?"
 • "Show Amma's documents"
@@ -441,7 +366,6 @@ You can ask me:
 • "Give me an overview"
 • "What should I do this month?"''';
   }
-
   /// Builds a compact text context string to send to Gemini as RAG context.
   /// Includes all documents, family members, expiry info, and scores.
   String buildVaultContextForAI() {
@@ -453,7 +377,6 @@ You can ask me:
     sb.writeln('Completeness: ${familyCompletenessScore()}%');
     sb.writeln('Compliance: ${complianceScore()}%');
     sb.writeln();
-
     // Expired and expiring
     final expired = getExpiredDocuments();
     final expiring = getExpiringDocuments(days: 60);
@@ -467,7 +390,6 @@ You can ask me:
         sb.writeln('  - ${d.title} (${d.holderName}) — $days days');
       }
     }
-
     // Per-member document list
     sb.writeln();
     sb.writeln('=== DOCUMENTS BY MEMBER ===');
@@ -483,7 +405,6 @@ You can ask me:
         if (d.notes != null) sb.writeln('    Notes: ${d.notes}');
       }
     }
-
     // Missing
     final missing = getMissingDocuments();
     if (missing.isNotEmpty) {
@@ -494,7 +415,6 @@ You can ask me:
         sb.writeln('${m.name}: ${e.value.join(", ")}');
       }
     }
-
     return sb.toString();
   }
 }

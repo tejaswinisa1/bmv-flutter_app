@@ -1,6 +1,3 @@
-// Action item model — represents a smart recommended action for the user
-// Used by the Action Center screen
-
 enum ActionPriority { critical, upcoming, opportunity }
 enum ActionCategory {
   renewal,
@@ -12,7 +9,6 @@ enum ActionCategory {
   health,
   education,
 }
-
 extension ActionPriorityExtension on ActionPriority {
   String get displayName {
     switch (this) {
@@ -24,7 +20,6 @@ extension ActionPriorityExtension on ActionPriority {
         return 'Opportunity';
     }
   }
-
   String get emoji {
     switch (this) {
       case ActionPriority.critical:
@@ -36,7 +31,6 @@ extension ActionPriorityExtension on ActionPriority {
     }
   }
 }
-
 extension ActionCategoryExtension on ActionCategory {
   String get displayName {
     switch (this) {
@@ -58,7 +52,6 @@ extension ActionCategoryExtension on ActionCategory {
         return 'Education';
     }
   }
-
   String get emoji {
     switch (this) {
       case ActionCategory.renewal:
@@ -80,7 +73,6 @@ extension ActionCategoryExtension on ActionCategory {
     }
   }
 }
-
 class ActionItem {
   final String id;
   final String title;
@@ -93,7 +85,6 @@ class ActionItem {
   final String? linkedMemberId;
   final bool isDismissed;
   final bool isCompleted;
-
   const ActionItem({
     required this.id,
     required this.title,
@@ -107,10 +98,8 @@ class ActionItem {
     this.isDismissed = false,
     this.isCompleted = false,
   });
-
   int get daysUntilDue =>
       dueDate != null ? dueDate!.difference(DateTime.now()).inDays : 999;
-
   ActionItem copyWith({
     String? id,
     String? title,

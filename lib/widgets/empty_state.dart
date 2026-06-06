@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
-
 class EmptyState extends StatelessWidget {
   final String emoji;
   final String title;
   final String subtitle;
   final String? actionLabel;
   final VoidCallback? onAction;
-
   const EmptyState({
     super.key,
     required this.emoji,
@@ -16,7 +14,6 @@ class EmptyState extends StatelessWidget {
     this.actionLabel,
     this.onAction,
   });
-
   @override
   Widget build(BuildContext context) {
     return Center(

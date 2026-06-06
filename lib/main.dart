@@ -12,44 +12,28 @@ import 'services/storage_service.dart';
 import 'services/notifications/notification_service.dart';
 import 'shared/services/hive_cache_service.dart';
 import 'theme/app_theme.dart';
-
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  // Load .env
   await dotenv.load(fileName: '.env');
-
-  // Portrait only
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
-
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.dark,
     statusBarBrightness: Brightness.light,
   ));
-
-  // Initialize Supabase
   try {
     await SupabaseService.initialize();
   } catch (e) {
     appLogger.w('Supabase init failed — offline mode: $e');
   }
-
-  // Initialize Hive offline cache
   await HiveCacheService.instance.initialize();
-
-  // Initialize SharedPreferences flags
   final storage = StorageService();
   await storage.init();
-
-  // Initialize local notifications
   await NotificationService.instance.initialize();
-
   appLogger.i('Bharat Memory Vault V${AppConfig.appVersion} — ${AppConfig.appEnv}');
-
   runApp(
     ProviderScope(
       overrides: [
@@ -59,15 +43,12 @@ Future<void> main() async {
     ),
   );
 }
-
 class BharatMemoryVaultApp extends ConsumerWidget {
   const BharatMemoryVaultApp({super.key});
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
     final isDark = ref.watch(darkModeProvider);
-
     return MaterialApp.router(
       title: 'Bharat Memory Vault',
       debugShowCheckedModeBanner: false,
@@ -91,12 +72,9 @@ class BharatMemoryVaultApp extends ConsumerWidget {
     );
   }
 }
-
-/// App-level wrapper: offline banner + connectivity awareness
 class _AppWrapper extends ConsumerWidget {
   final Widget child;
   const _AppWrapper({required this.child});
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isOnline = ref.watch(connectivityProvider);
@@ -108,10 +86,8 @@ class _AppWrapper extends ConsumerWidget {
     );
   }
 }
-
 class _OfflineBanner extends StatelessWidget {
   const _OfflineBanner();
-
   @override
   Widget build(BuildContext context) {
     return Material(

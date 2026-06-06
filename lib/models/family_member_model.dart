@@ -1,5 +1,3 @@
-// Family member model representing a member of the household vault
-
 enum FamilyRelation {
   self,
   spouse,
@@ -9,7 +7,6 @@ enum FamilyRelation {
   grandparent,
   other,
 }
-
 extension FamilyRelationExtension on FamilyRelation {
   String get displayName {
     switch (this) {
@@ -29,7 +26,6 @@ extension FamilyRelationExtension on FamilyRelation {
         return 'Other';
     }
   }
-
   String get emoji {
     switch (this) {
       case FamilyRelation.self:
@@ -49,7 +45,6 @@ extension FamilyRelationExtension on FamilyRelation {
     }
   }
 }
-
 class FamilyMemberModel {
   final String id;
   final String name;
@@ -57,7 +52,6 @@ class FamilyMemberModel {
   final int? age;
   final String? avatarInitials;
   final DateTime createdAt;
-
   const FamilyMemberModel({
     required this.id,
     required this.name,
@@ -66,7 +60,6 @@ class FamilyMemberModel {
     this.avatarInitials,
     required this.createdAt,
   });
-
   String get initials {
     final parts = name.trim().split(' ');
     if (parts.length >= 2) {
@@ -74,7 +67,6 @@ class FamilyMemberModel {
     }
     return parts[0].substring(0, parts[0].length.clamp(0, 2)).toUpperCase();
   }
-
   FamilyMemberModel copyWith({
     String? id,
     String? name,
@@ -92,7 +84,6 @@ class FamilyMemberModel {
       createdAt: createdAt ?? this.createdAt,
     );
   }
-
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -103,7 +94,6 @@ class FamilyMemberModel {
       'createdAt': createdAt.toIso8601String(),
     };
   }
-
   factory FamilyMemberModel.fromJson(Map<String, dynamic> json) {
     return FamilyMemberModel(
       id: json['id'],

@@ -3,21 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/privacy_settings_model.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
-
 class PrivacyCenterScreen extends ConsumerWidget {
   const PrivacyCenterScreen({super.key});
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final privacy = ref.watch(privacySettingsProvider);
     final notifier = ref.read(privacySettingsProvider.notifier);
-
     return Scaffold(
       appBar: AppBar(title: const Text('Privacy Center')),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
-          // ── Header ────────────────────────────────────────────────────
           Container(
             padding: const EdgeInsets.all(AppSpacing.lg),
             decoration: BoxDecoration(
@@ -48,8 +44,6 @@ class PrivacyCenterScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-
-          // ── What we store ─────────────────────────────────────────────
           const _InfoSection(
             emoji: '🗄️',
             title: 'What data we store',
@@ -62,7 +56,6 @@ class PrivacyCenterScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-
           const _InfoSection(
             emoji: '🤖',
             title: 'What AI can access',
@@ -74,7 +67,6 @@ class PrivacyCenterScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-
           const _InfoSection(
             emoji: '🛡️',
             title: 'How documents are protected',
@@ -86,8 +78,6 @@ class PrivacyCenterScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.lg),
-
-          // ── AI Controls ───────────────────────────────────────────────
           const _SectionTitle('AI Privacy Controls'),
           const SizedBox(height: AppSpacing.sm),
           _PrivacyToggle(
@@ -119,8 +109,6 @@ class PrivacyCenterScreen extends ConsumerWidget {
             onToggle: (v) => notifier.toggle(allowAnalytics: v),
           ),
           const SizedBox(height: AppSpacing.lg),
-
-          // ── Security Controls ─────────────────────────────────────────
           const _SectionTitle('Security'),
           const SizedBox(height: AppSpacing.sm),
           _PrivacyToggle(
@@ -148,8 +136,6 @@ class PrivacyCenterScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-
-          // ── Data Actions ──────────────────────────────────────────────
           const _SectionTitle('Your Data Rights'),
           const SizedBox(height: AppSpacing.sm),
           _ActionTile(
@@ -178,7 +164,6 @@ class PrivacyCenterScreen extends ConsumerWidget {
       ),
     );
   }
-
   void _showAutoLockPicker(BuildContext ctx, WidgetRef ref, PrivacySettings p) {
     showModalBottomSheet(
       context: ctx,
@@ -204,7 +189,6 @@ class PrivacyCenterScreen extends ConsumerWidget {
       ),
     );
   }
-
   void _showExportDialog(BuildContext ctx) {
     showDialog(
       context: ctx,
@@ -219,7 +203,6 @@ class PrivacyCenterScreen extends ConsumerWidget {
       ),
     );
   }
-
   void _showDeleteDialog(BuildContext ctx) {
     showDialog(
       context: ctx,
@@ -235,9 +218,6 @@ class PrivacyCenterScreen extends ConsumerWidget {
     );
   }
 }
-
-// ─── Sub-widgets ──────────────────────────────────────────────────────────────
-
 class _SectionTitle extends StatelessWidget {
   final String title;
   const _SectionTitle(this.title);
@@ -250,12 +230,10 @@ class _SectionTitle extends StatelessWidget {
             letterSpacing: 0.8)),
   );
 }
-
 class _InfoSection extends StatelessWidget {
   final String emoji, title;
   final List<String> points;
   const _InfoSection({required this.emoji, required this.title, required this.points});
-
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -289,7 +267,6 @@ class _InfoSection extends StatelessWidget {
     );
   }
 }
-
 class _PrivacyToggle extends StatelessWidget {
   final IconData icon;
   final String title, subtitle;
@@ -299,7 +276,6 @@ class _PrivacyToggle extends StatelessWidget {
     required this.icon, required this.title, required this.subtitle,
     required this.value, required this.onToggle,
   });
-
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -320,7 +296,6 @@ class _PrivacyToggle extends StatelessWidget {
     );
   }
 }
-
 class _ActionTile extends StatelessWidget {
   final IconData icon;
   final String title, subtitle;
@@ -328,7 +303,6 @@ class _ActionTile extends StatelessWidget {
   final VoidCallback onTap;
   const _ActionTile({required this.icon, required this.title, required this.subtitle,
     required this.color, required this.onTap});
-
   @override
   Widget build(BuildContext context) {
     return Container(

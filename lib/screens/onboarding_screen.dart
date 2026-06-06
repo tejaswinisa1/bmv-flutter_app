@@ -1,18 +1,14 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
-
 class OnboardingScreen extends StatefulWidget {
   final VoidCallback onComplete;
   const OnboardingScreen({super.key, required this.onComplete});
-
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
 }
-
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final _pageCtrl = PageController();
   int _page = 0;
-
   static const _pages = [
     _OnboardPage(
       emoji: '🔒',
@@ -36,20 +32,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       color: AppColors.secondary,
     ),
   ];
-
   @override
   void dispose() {
     _pageCtrl.dispose();
     super.dispose();
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
-            // Skip button
             Align(
               alignment: Alignment.topRight,
               child: Padding(
@@ -62,7 +55,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
               ),
             ),
-            // Pages
             Expanded(
               child: PageView.builder(
                 controller: _pageCtrl,
@@ -71,13 +63,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 itemBuilder: (_, i) => _pages[i],
               ),
             ),
-            // Dots + CTA
             Padding(
               padding: const EdgeInsets.fromLTRB(
                   AppSpacing.xl, 0, AppSpacing.xl, AppSpacing.xl),
               child: Column(
                 children: [
-                  // Dots
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: List.generate(_pages.length, (i) {
@@ -120,20 +110,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 }
-
 class _OnboardPage extends StatelessWidget {
   final String emoji;
   final String title;
   final String subtitle;
   final Color color;
-
   const _OnboardPage({
     required this.emoji,
     required this.title,
     required this.subtitle,
     required this.color,
   });
-
   @override
   Widget build(BuildContext context) {
     return Padding(

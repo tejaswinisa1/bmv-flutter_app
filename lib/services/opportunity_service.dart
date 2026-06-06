@@ -1,22 +1,13 @@
-// Opportunity Detection Service — rule-based engine
-// Detects financial/social opportunities the family may be missing
-// TODO: Enhance rules with ML-based pattern matching in production
-
 import '../models/document_model.dart';
 import '../models/family_member_model.dart';
 import '../models/opportunity_model.dart';
-
 class OpportunityService {
-  /// Detect all opportunities based on documents + family members
   static List<OpportunityModel> detect({
     required List<DocumentModel> documents,
     required List<FamilyMemberModel> members,
   }) {
     final opportunities = <OpportunityModel>[];
     final categories = documents.map((d) => d.category).toSet();
-
-    // ── RULE 1: Scholarship eligibility ─────────────────────────────────────
-    // IF student (child/sibling) under 25 AND education docs exist
     final students = members.where(
       (m) =>
           (m.relation == FamilyRelation.child ||
@@ -42,9 +33,6 @@ class OpportunityService {
         ));
       }
     }
-
-    // ── RULE 2: Unused insurance claims ─────────────────────────────────────
-    // IF health insurance exists AND medical report exists → may have unclaimed
     final hasHealthInsurance =
         documents.any((d) => d.category == DocumentCategory.insurance && d.title.toLowerCase().contains('health'));
     final hasMedicalReport =
@@ -64,9 +52,6 @@ class OpportunityService {
         detectedAt: DateTime.now(),
       ));
     }
-
-    // ── RULE 3: PM Ayushman Bharat (senior citizens) ─────────────────────────
-    // IF grandparent or parent age > 60
     final seniors = members.where(
       (m) =>
           (m.relation == FamilyRelation.grandparent ||
@@ -89,9 +74,6 @@ class OpportunityService {
         detectedAt: DateTime.now(),
       ));
     }
-
-    // ── RULE 4: Property tax benefit ─────────────────────────────────────────
-    // IF property documents exist
     if (categories.contains(DocumentCategory.property)) {
       opportunities.add(OpportunityModel(
         id: 'opp_property_tax',
@@ -107,9 +89,6 @@ class OpportunityService {
         detectedAt: DateTime.now(),
       ));
     }
-
-    // ── RULE 5: Missing identity → KYC opportunity ─────────────────────────
-    // IF family member exists but has no identity doc
     for (final member in members) {
       if (member.id == 'fm_home') continue;
       final memberDocs = documents.where((d) => d.familyMemberId == member.id);
@@ -129,7 +108,6 @@ class OpportunityService {
         ));
       }
     }
-
     return opportunities;
   }
 }

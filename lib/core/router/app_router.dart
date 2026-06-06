@@ -18,17 +18,13 @@ import '../../screens/family_insights_screen.dart';
 import '../../screens/timeline_screen.dart';
 import '../../screens/notifications_screen.dart';
 import '../../screens/settings_screen.dart';
-// V5 screens
 import '../../screens/pricing_screen.dart';
 import '../../screens/privacy_center_screen.dart';
 import '../../screens/referral_screen.dart';
 import '../../screens/admin_dashboard_screen.dart';
 import '../../screens/audit_log_screen.dart';
-
-// Pending file for upload→review handoff
 File? _pendingFile;
 String _pendingSource = 'gallery';
-
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: AppConstants.routeSplash,
@@ -44,7 +40,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-      // ── Pre-auth ────────────────────────────────────────────────────
       GoRoute(
         path: AppConstants.routeSplash,
         pageBuilder: (ctx, state) => _fade(state,
@@ -72,15 +67,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         pageBuilder: (ctx, state) => _slide(state,
             FamilySetupScreen(onComplete: () => ctx.go(AppConstants.routeHome))),
       ),
-
-      // ── Main shell ──────────────────────────────────────────────────
       GoRoute(
         path: AppConstants.routeHome,
         pageBuilder: (ctx, state) => _fade(state,
             MainShell(onLogout: () => ctx.go(AppConstants.routeAuth))),
       ),
-
-      // ── Document flows ───────────────────────────────────────────────
       GoRoute(
         path: AppConstants.routeUpload,
         pageBuilder: (ctx, state) => _slide(state,
@@ -109,8 +100,6 @@ final routerProvider = Provider<GoRouter>((ref) {
               onAskAI: () => ctx.go(AppConstants.routeAssistant),
             )),
       ),
-
-      // ── Overlay screens ──────────────────────────────────────────────
       GoRoute(path: AppConstants.routeReminders,     pageBuilder: (ctx, state) => _slide(state, const RemindersScreen())),
       GoRoute(path: AppConstants.routeEmergency,     pageBuilder: (ctx, state) => _slide(state, EmergencyVaultScreen(onDocumentTap: (id) => ctx.push('/document/$id')))),
       GoRoute(path: AppConstants.routeInsights,      pageBuilder: (ctx, state) => _slide(state, const FamilyInsightsScreen())),
@@ -122,15 +111,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         onInsights: () => ctx.push(AppConstants.routeInsights),
         onEmergency:() => ctx.push(AppConstants.routeEmergency),
       ))),
-
-      // ── V5 screens ───────────────────────────────────────────────────
       GoRoute(path: AppConstants.routePricing,  pageBuilder: (ctx, state) => _slide(state, const PricingScreen())),
       GoRoute(path: AppConstants.routePrivacy,  pageBuilder: (ctx, state) => _slide(state, const PrivacyCenterScreen())),
       GoRoute(path: AppConstants.routeReferral, pageBuilder: (ctx, state) => _slide(state, const ReferralScreen())),
       GoRoute(path: AppConstants.routeAdmin,    pageBuilder: (ctx, state) => _slide(state, const AdminDashboardScreen())),
       GoRoute(path: AppConstants.routeAuditLog, pageBuilder: (ctx, state) => _slide(state, const AuditLogScreen())),
-
-      // Tab aliases — redirect to home (shell handles tab state internally)
       GoRoute(path: AppConstants.routeVault,     redirect: (_, __) => AppConstants.routeHome),
       GoRoute(path: AppConstants.routeActions,   redirect: (_, __) => AppConstants.routeHome),
       GoRoute(path: AppConstants.routeAssistant, redirect: (_, __) => AppConstants.routeHome),
@@ -146,7 +131,6 @@ final routerProvider = Provider<GoRouter>((ref) {
     ),
   );
 });
-
 void _afterSplash(BuildContext ctx, Ref ref) {
   final storage = ref.read(storageServiceProvider);
   if (!storage.isOnboardingComplete) {
@@ -159,14 +143,12 @@ void _afterSplash(BuildContext ctx, Ref ref) {
     ctx.go(AppConstants.routeHome);
   }
 }
-
 CustomTransitionPage<void> _fade(GoRouterState state, Widget child) =>
     CustomTransitionPage<void>(
       key: state.pageKey, child: child,
       transitionsBuilder: (_, anim, __, child) => FadeTransition(opacity: anim, child: child),
       transitionDuration: const Duration(milliseconds: 280),
     );
-
 CustomTransitionPage<void> _slide(GoRouterState state, Widget child) =>
     CustomTransitionPage<void>(
       key: state.pageKey, child: child,

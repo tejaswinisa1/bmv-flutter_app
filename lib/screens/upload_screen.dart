@@ -7,19 +7,15 @@ import 'package:permission_handler/permission_handler.dart';
 import '../core/errors/app_error.dart';
 import '../core/utils/file_validator.dart';
 import '../theme/app_theme.dart';
-
 class UploadScreen extends ConsumerStatefulWidget {
   final void Function(File file, String source) onFileSelected;
   const UploadScreen({super.key, required this.onFileSelected});
-
   @override
   ConsumerState<UploadScreen> createState() => _UploadScreenState();
 }
-
 class _UploadScreenState extends ConsumerState<UploadScreen> {
   bool _loading = false;
   String? _errorMessage;
-
   Future<void> _pickCamera() async {
     final status = await Permission.camera.request();
     if (!status.isGranted) {
@@ -46,7 +42,6 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
       if (mounted) setState(() => _loading = false);
     }
   }
-
   Future<void> _pickGallery() async {
     setState(() => _loading = true);
     try {
@@ -68,7 +63,6 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
       if (mounted) setState(() => _loading = false);
     }
   }
-
   Future<void> _pickPdf() async {
     setState(() => _loading = true);
     try {
@@ -92,13 +86,11 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
       if (mounted) setState(() => _loading = false);
     }
   }
-
   void _showError(String msg) {
     setState(() => _errorMessage = msg);
     Future.delayed(const Duration(seconds: 4),
         () { if (mounted) setState(() => _errorMessage = null); });
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -197,11 +189,9 @@ class _UploadScreenState extends ConsumerState<UploadScreen> {
     );
   }
 }
-
 class _ProcessingView extends StatelessWidget {
   final String message;
   const _ProcessingView({required this.message});
-
   @override
   Widget build(BuildContext context) {
     return Center(
@@ -223,12 +213,10 @@ class _ProcessingView extends StatelessWidget {
     );
   }
 }
-
 class _UploadOption extends StatelessWidget {
   final String emoji, title, subtitle;
   final Color color;
   final VoidCallback onTap;
-
   const _UploadOption({
     required this.emoji,
     required this.title,
@@ -236,7 +224,6 @@ class _UploadOption extends StatelessWidget {
     required this.color,
     required this.onTap,
   });
-
   @override
   Widget build(BuildContext context) {
     return GestureDetector(

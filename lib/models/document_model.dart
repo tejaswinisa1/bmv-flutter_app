@@ -1,5 +1,3 @@
-// Document model representing a stored document in the vault
-
 enum DocumentCategory {
   identity,
   finance,
@@ -10,14 +8,12 @@ enum DocumentCategory {
   bills,
   legal,
 }
-
 enum DocumentStatus {
   safe,
   expiringSoon,
   expired,
   pendingReview,
 }
-
 extension DocumentCategoryExtension on DocumentCategory {
   String get displayName {
     switch (this) {
@@ -39,7 +35,6 @@ extension DocumentCategoryExtension on DocumentCategory {
         return 'Legal';
     }
   }
-
   String get emoji {
     switch (this) {
       case DocumentCategory.identity:
@@ -61,7 +56,6 @@ extension DocumentCategoryExtension on DocumentCategory {
     }
   }
 }
-
 extension DocumentStatusExtension on DocumentStatus {
   String get displayName {
     switch (this) {
@@ -76,7 +70,6 @@ extension DocumentStatusExtension on DocumentStatus {
     }
   }
 }
-
 class DocumentModel {
   final String id;
   final String title;
@@ -89,12 +82,11 @@ class DocumentModel {
   final DocumentStatus status;
   final String? filePath;
   final String? thumbnailPath;
-  final double? confidenceScore; // OCR confidence 0.0 - 1.0
+  final double? confidenceScore; 
   final bool isVerified;
   final DateTime createdAt;
   final DateTime updatedAt;
   final String? notes;
-
   const DocumentModel({
     required this.id,
     required this.title,
@@ -113,8 +105,6 @@ class DocumentModel {
     required this.updatedAt,
     this.notes,
   });
-
-  /// Compute status dynamically based on expiry date
   static DocumentStatus computeStatus(DateTime? expiryDate) {
     if (expiryDate == null) return DocumentStatus.safe;
     final now = DateTime.now();
@@ -123,7 +113,6 @@ class DocumentModel {
     if (diff <= 30) return DocumentStatus.expiringSoon;
     return DocumentStatus.safe;
   }
-
   DocumentModel copyWith({
     String? id,
     String? title,
@@ -161,7 +150,6 @@ class DocumentModel {
       notes: notes ?? this.notes,
     );
   }
-
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -182,7 +170,6 @@ class DocumentModel {
       'notes': notes,
     };
   }
-
   factory DocumentModel.fromJson(Map<String, dynamic> json) {
     return DocumentModel(
       id: json['id'],

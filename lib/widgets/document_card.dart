@@ -3,13 +3,10 @@ import 'package:intl/intl.dart';
 import '../models/document_model.dart';
 import '../theme/app_theme.dart';
 import 'status_badge.dart';
-
 class DocumentCard extends StatelessWidget {
   final DocumentModel document;
   final VoidCallback? onTap;
-
   const DocumentCard({super.key, required this.document, this.onTap});
-
   Color get _categoryColor {
     return switch (document.category) {
       DocumentCategory.identity => AppColors.categoryIdentity,
@@ -22,7 +19,6 @@ class DocumentCard extends StatelessWidget {
       DocumentCategory.legal => AppColors.categoryLegal,
     };
   }
-
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -36,7 +32,6 @@ class DocumentCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Category color bar
             Container(
               height: 4,
               decoration: BoxDecoration(
@@ -54,7 +49,6 @@ class DocumentCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      // Category icon pill
                       Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 4),
@@ -105,18 +99,14 @@ class DocumentCard extends StatelessWidget {
     );
   }
 }
-
 class _ExpiryChip extends StatelessWidget {
   final DateTime expiryDate;
-
   const _ExpiryChip({required this.expiryDate});
-
   @override
   Widget build(BuildContext context) {
     final daysLeft = expiryDate.difference(DateTime.now()).inDays;
     final Color color;
     final String label;
-
     if (daysLeft < 0) {
       color = AppColors.danger;
       label = 'Expired ${(-daysLeft)} days ago';
@@ -127,7 +117,6 @@ class _ExpiryChip extends StatelessWidget {
       color = AppColors.textTertiary;
       label = 'Expires ${DateFormat('d MMM yyyy').format(expiryDate)}';
     }
-
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

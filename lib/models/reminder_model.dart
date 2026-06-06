@@ -1,8 +1,5 @@
-// Reminder model for document expiry and renewal alerts
-
 enum ReminderPriority { high, medium, low }
 enum ReminderStatus { upcoming, completed, missed }
-
 extension ReminderPriorityExtension on ReminderPriority {
   String get displayName {
     switch (this) {
@@ -15,7 +12,6 @@ extension ReminderPriorityExtension on ReminderPriority {
     }
   }
 }
-
 extension ReminderStatusExtension on ReminderStatus {
   String get displayName {
     switch (this) {
@@ -28,7 +24,6 @@ extension ReminderStatusExtension on ReminderStatus {
     }
   }
 }
-
 class ReminderModel {
   final String id;
   final String title;
@@ -39,7 +34,6 @@ class ReminderModel {
   final ReminderPriority priority;
   final ReminderStatus status;
   final DateTime createdAt;
-
   const ReminderModel({
     required this.id,
     required this.title,
@@ -51,9 +45,7 @@ class ReminderModel {
     required this.status,
     required this.createdAt,
   });
-
   int get daysUntilDue => dueDate.difference(DateTime.now()).inDays;
-
   ReminderModel copyWith({
     String? id,
     String? title,
@@ -77,7 +69,6 @@ class ReminderModel {
       createdAt: createdAt ?? this.createdAt,
     );
   }
-
   Map<String, dynamic> toJson() => {
     'id': id,
     'title': title,
@@ -89,7 +80,6 @@ class ReminderModel {
     'status': status.name,
     'createdAt': createdAt.toIso8601String(),
   };
-
   factory ReminderModel.fromJson(Map<String, dynamic> j) => ReminderModel(
     id: j['id'] as String,
     title: j['title'] as String,

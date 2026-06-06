@@ -5,10 +5,8 @@ import '../models/opportunity_model.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/family_avatar.dart';
-
 class FamilyInsightsScreen extends ConsumerWidget {
   const FamilyInsightsScreen({super.key});
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final docs = ref.watch(documentsListProvider);
@@ -16,18 +14,15 @@ class FamilyInsightsScreen extends ConsumerWidget {
     final graph = ref.watch(knowledgeGraphProvider);
     final opportunities = ref.watch(activeOpportunitiesProvider);
     final actions = ref.watch(activeActionsProvider);
-
     final healthScore = ref.watch(familyHealthScoreProvider);
     final completeness = ref.watch(completenessScoreProvider);
     final compliance = ref.watch(complianceScoreProvider);
-
     final expiringSoon =
         docs.where((d) => d.status == DocumentStatus.expiringSoon).toList();
     final expired =
         docs.where((d) => d.status == DocumentStatus.expired).toList();
     final safe =
         docs.where((d) => d.status == DocumentStatus.safe).toList();
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Family Insights'),
@@ -43,7 +38,6 @@ class FamilyInsightsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
-          // ── Score overview ────────────────────────────────────────────────
           Container(
             padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
@@ -118,8 +112,6 @@ class FamilyInsightsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-
-          // ── Document status breakdown ─────────────────────────────────────
           const Text('Document Status', style: AppTextStyles.titleLarge),
           const SizedBox(height: AppSpacing.sm),
           Row(
@@ -144,8 +136,6 @@ class FamilyInsightsScreen extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.lg),
-
-          // ── Category distribution ─────────────────────────────────────────
           const Text('By Category', style: AppTextStyles.titleLarge),
           const SizedBox(height: AppSpacing.sm),
           ...DocumentCategory.values.map((cat) {
@@ -162,8 +152,6 @@ class FamilyInsightsScreen extends ConsumerWidget {
             );
           }),
           const SizedBox(height: AppSpacing.lg),
-
-          // ── Per-member completeness ───────────────────────────────────────
           const Text('Member Completeness', style: AppTextStyles.titleLarge),
           const SizedBox(height: AppSpacing.sm),
           ...members
@@ -240,12 +228,8 @@ class FamilyInsightsScreen extends ConsumerWidget {
             );
           }),
           const SizedBox(height: AppSpacing.lg),
-
-          // ── Missing documents ─────────────────────────────────────────────
           _buildMissingDocs(graph),
           const SizedBox(height: AppSpacing.lg),
-
-          // ── Opportunities ─────────────────────────────────────────────────
           Row(
             children: [
               const Text('Opportunities Detected',
@@ -300,8 +284,6 @@ class FamilyInsightsScreen extends ConsumerWidget {
                 ),
               ),
           const SizedBox(height: AppSpacing.lg),
-
-          // ── Risk alerts ───────────────────────────────────────────────────
           const Text('Risk Alerts', style: AppTextStyles.titleLarge),
           const SizedBox(height: AppSpacing.sm),
           if (actions.where((a) => a.priority.index == 0).isEmpty)
@@ -352,7 +334,6 @@ class FamilyInsightsScreen extends ConsumerWidget {
       ),
     );
   }
-
   Widget _buildMissingDocs(dynamic graph) {
     final missing = graph.getMissingDocuments();
     if (missing.isEmpty) return const SizedBox.shrink();
@@ -403,14 +384,10 @@ class FamilyInsightsScreen extends ConsumerWidget {
     );
   }
 }
-
-// ─── Sub-widgets ──────────────────────────────────────────────────────────────
-
 class _ScorePill extends StatelessWidget {
   final String label, value, icon;
   const _ScorePill(
       {required this.label, required this.value, required this.icon});
-
   @override
   Widget build(BuildContext context) {
     return Expanded(
@@ -441,7 +418,6 @@ class _ScorePill extends StatelessWidget {
     );
   }
 }
-
 class _StatusCard extends StatelessWidget {
   final String label, icon;
   final int count;
@@ -451,7 +427,6 @@ class _StatusCard extends StatelessWidget {
       required this.count,
       required this.color,
       required this.icon});
-
   @override
   Widget build(BuildContext context) {
     return Expanded(
@@ -478,13 +453,11 @@ class _StatusCard extends StatelessWidget {
     );
   }
 }
-
 class _CategoryBar extends StatelessWidget {
   final DocumentCategory category;
   final int count, total;
   const _CategoryBar(
       {required this.category, required this.count, required this.total});
-
   Color get _color => switch (category) {
         DocumentCategory.identity => AppColors.categoryIdentity,
         DocumentCategory.finance => AppColors.categoryFinance,
@@ -495,7 +468,6 @@ class _CategoryBar extends StatelessWidget {
         DocumentCategory.bills => AppColors.categoryBills,
         DocumentCategory.legal => AppColors.categoryLegal,
       };
-
   @override
   Widget build(BuildContext context) {
     return Row(

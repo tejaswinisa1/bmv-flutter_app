@@ -6,22 +6,18 @@ import '../models/referral_model.dart';
 import '../providers/app_providers.dart';
 import '../services/analytics_service.dart';
 import '../theme/app_theme.dart';
-
 class ReferralScreen extends ConsumerWidget {
   const ReferralScreen({super.key});
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authProvider);
     final code = ReferralModel.generateCode(
         auth.userId.isNotEmpty ? auth.userId : 'DEMO01');
-
     return Scaffold(
       appBar: AppBar(title: const Text('Invite & Earn')),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
-          // ── Hero ──────────────────────────────────────────────────────
           Container(
             padding: const EdgeInsets.all(AppSpacing.xl),
             decoration: BoxDecoration(
@@ -48,7 +44,6 @@ class ReferralScreen extends ConsumerWidget {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: AppSpacing.xl),
-                // Referral code
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
                   decoration: BoxDecoration(
@@ -91,8 +86,6 @@ class ReferralScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-
-          // ── Share options ─────────────────────────────────────────────
           ElevatedButton.icon(
             onPressed: () async {
               final msg = 'Join Bharat Memory Vault — India\'s AI document manager for families! '
@@ -117,8 +110,6 @@ class ReferralScreen extends ConsumerWidget {
             label: const Text('Copy referral link'),
           ),
           const SizedBox(height: AppSpacing.xl),
-
-          // ── How it works ──────────────────────────────────────────────
           const Text('How it works', style: AppTextStyles.titleLarge),
           const SizedBox(height: AppSpacing.md),
           ...[
@@ -150,8 +141,6 @@ class ReferralScreen extends ConsumerWidget {
             ),
           )),
           const SizedBox(height: AppSpacing.xl),
-
-          // ── Stats placeholder ─────────────────────────────────────────
           Container(
             padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
@@ -173,7 +162,6 @@ class ReferralScreen extends ConsumerWidget {
     );
   }
 }
-
 class _Stat extends StatelessWidget {
   final String value, label;
   const _Stat(this.value, this.label);

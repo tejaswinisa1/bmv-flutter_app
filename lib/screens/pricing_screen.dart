@@ -4,33 +4,19 @@ import '../models/subscription_model.dart';
 import '../providers/app_providers.dart';
 import '../services/analytics_service.dart';
 import '../theme/app_theme.dart';
-
 class PricingScreen extends ConsumerStatefulWidget {
   final VoidCallback? onUpgraded;
   const PricingScreen({super.key, this.onUpgraded});
-
   @override
   ConsumerState<PricingScreen> createState() => _PricingScreenState();
 }
-
 class _PricingScreenState extends ConsumerState<PricingScreen> {
   BillingCycle _cycle  = BillingCycle.yearly;
   bool         _loading = false;
-
   Future<void> _upgrade(SubscriptionPlan plan) async {
     if (plan == SubscriptionPlan.free) return;
     setState(() => _loading = true);
-
-    // TODO: Integrate Razorpay here.
-    // Steps:
-    //  1. Call Supabase Edge Function 'create_razorpay_order' with plan + cycle
-    //  2. Edge function uses RAZORPAY_KEY_SECRET to create order, returns order_id
-    //  3. Open Razorpay checkout: Razorpay.open({key: RAZORPAY_KEY_ID, order_id: ...})
-    //  4. On success callback, call Edge Function 'verify_payment' with payment_id + signature
-    //  5. Edge function verifies and updates subscriptions table
-    //  6. Call subscriptionService.mockUpgrade() to update local state
-
-    await Future.delayed(const Duration(seconds: 1)); // simulate network
+    await Future.delayed(const Duration(seconds: 1)); 
     final svc    = ref.read(subscriptionServiceProvider);
     final userId = ref.read(authProvider).userId;
     if (userId.isEmpty) {
@@ -38,13 +24,10 @@ class _PricingScreenState extends ConsumerState<PricingScreen> {
       return;
     }
     await svc.mockUpgrade(userId: userId, plan: plan, cycle: _cycle);
-
     AnalyticsService.instance.track(AnalyticsEvent.subscriptionStarted, properties: {
       'plan': plan.name, 'cycle': _cycle.name,
     });
-
     setState(() => _loading = false);
-
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text('✅ Upgraded to ${plan.displayName}! Welcome aboard.'),
@@ -54,11 +37,9 @@ class _PricingScreenState extends ConsumerState<PricingScreen> {
       Navigator.pop(context);
     }
   }
-
   @override
   Widget build(BuildContext context) {
     final currentPlan = ref.watch(currentPlanProvider);
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Choose Your Plan'),
@@ -68,7 +49,6 @@ class _PricingScreenState extends ConsumerState<PricingScreen> {
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
           children: [
-            // ── Header ──────────────────────────────────────────────────
             Container(
               padding: const EdgeInsets.all(AppSpacing.lg),
               decoration: BoxDecoration(
@@ -96,8 +76,6 @@ class _PricingScreenState extends ConsumerState<PricingScreen> {
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-
-            // ── Billing toggle ───────────────────────────────────────────
             Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
@@ -121,8 +99,6 @@ class _PricingScreenState extends ConsumerState<PricingScreen> {
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
-
-            // ── Plan cards ───────────────────────────────────────────────
             _PlanCard(
               plan: SubscriptionPlan.free,
               cycle: _cycle,
@@ -148,12 +124,8 @@ class _PricingScreenState extends ConsumerState<PricingScreen> {
               loading: _loading,
             ),
             const SizedBox(height: AppSpacing.xl),
-
-            // ── Trust badges ────────────────────────────────────────────
             const _TrustBadges(),
             const SizedBox(height: AppSpacing.lg),
-
-            // ── Payment note ────────────────────────────────────────────
             Container(
               padding: const EdgeInsets.all(AppSpacing.md),
               decoration: BoxDecoration(
@@ -180,15 +152,11 @@ class _PricingScreenState extends ConsumerState<PricingScreen> {
     );
   }
 }
-
-// ─── Sub-widgets ──────────────────────────────────────────────────────────────
-
 class _CycleTab extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
   const _CycleTab({required this.label, required this.selected, required this.onTap});
-
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -215,7 +183,6 @@ class _CycleTab extends StatelessWidget {
     );
   }
 }
-
 class _PlanCard extends StatelessWidget {
   final SubscriptionPlan plan;
   final BillingCycle cycle;
@@ -223,7 +190,6 @@ class _PlanCard extends StatelessWidget {
   final bool highlighted;
   final VoidCallback onSelect;
   final bool loading;
-
   const _PlanCard({
     required this.plan,
     required this.cycle,
@@ -232,10 +198,8 @@ class _PlanCard extends StatelessWidget {
     required this.loading,
     this.highlighted = false,
   });
-
   int get price =>
       cycle == BillingCycle.yearly ? plan.yearlyPriceInr : plan.monthlyPriceInr;
-
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -364,10 +328,8 @@ class _PlanCard extends StatelessWidget {
     );
   }
 }
-
 class _TrustBadges extends StatelessWidget {
   const _TrustBadges();
-
   @override
   Widget build(BuildContext context) {
     const badges = [

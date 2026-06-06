@@ -5,22 +5,18 @@ import '../models/document_model.dart';
 import '../models/family_member_model.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
-
 class EmergencyVaultScreen extends ConsumerStatefulWidget {
   final void Function(String) onDocumentTap;
   const EmergencyVaultScreen({super.key, required this.onDocumentTap});
-
   @override
   ConsumerState<EmergencyVaultScreen> createState() =>
       _EmergencyVaultScreenState();
 }
-
 class _EmergencyVaultScreenState extends ConsumerState<EmergencyVaultScreen>
     with SingleTickerProviderStateMixin {
   bool _emergencyMode = false;
   late AnimationController _pulseCtrl;
   late Animation<double> _pulseAnim;
-
   @override
   void initState() {
     super.initState();
@@ -31,38 +27,29 @@ class _EmergencyVaultScreenState extends ConsumerState<EmergencyVaultScreen>
     _pulseAnim = Tween<double>(begin: 1.0, end: 1.08)
         .animate(CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut));
   }
-
   @override
   void dispose() {
     _pulseCtrl.dispose();
     super.dispose();
   }
-
   void _activateEmergencyMode() {
     HapticFeedback.heavyImpact();
     setState(() => _emergencyMode = true);
   }
-
   @override
   Widget build(BuildContext context) {
     final allDocs = ref.watch(documentsListProvider);
     final members = ref.watch(familyMembersProvider);
-
-    // Emergency quick access documents
     final identityDocs =
         allDocs.where((d) => d.category == DocumentCategory.identity).toList();
     final insuranceDocs =
         allDocs.where((d) => d.category == DocumentCategory.insurance).toList();
     final medicalDocs =
         allDocs.where((d) => d.category == DocumentCategory.medical).toList();
-
-    // Find blood group info from medical documents (used in future iteration)
-    // ignore: unused_local_variable
     final bloodGroupNote = medicalDocs
         .where((d) => d.notes?.toLowerCase().contains('blood') == true)
         .map((d) => d.notes)
         .firstOrNull;
-
     return Scaffold(
       backgroundColor:
           _emergencyMode ? const Color(0xFF1A0505) : AppColors.background,
@@ -99,7 +86,6 @@ class _EmergencyVaultScreenState extends ConsumerState<EmergencyVaultScreen>
       ),
       body: Column(
         children: [
-          // Emergency activation button
           if (!_emergencyMode)
             Container(
               width: double.infinity,
@@ -126,7 +112,6 @@ class _EmergencyVaultScreenState extends ConsumerState<EmergencyVaultScreen>
                 ),
               ),
             ),
-
           if (_emergencyMode)
             Container(
               margin: const EdgeInsets.all(AppSpacing.md),
@@ -152,12 +137,10 @@ class _EmergencyVaultScreenState extends ConsumerState<EmergencyVaultScreen>
                 ],
               ),
             ),
-
           Expanded(
             child: ListView(
               padding: const EdgeInsets.all(AppSpacing.md),
               children: [
-                // ── Emergency Contacts ────────────────────────────────────
                 _EmergencySection(
                   title: 'Emergency Contacts',
                   icon: '📞',
@@ -174,13 +157,10 @@ class _EmergencyVaultScreenState extends ConsumerState<EmergencyVaultScreen>
                           name: 'Family Doctor',
                           number: '+91 98765 43210',
                           icon: '👨‍⚕️'),
-                      // TODO: Load from user's contacts
                     ],
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
-
-                // ── Blood Group ───────────────────────────────────────────
                 _EmergencySection(
                   title: 'Medical Info',
                   icon: '🩸',
@@ -233,8 +213,6 @@ class _EmergencyVaultScreenState extends ConsumerState<EmergencyVaultScreen>
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
-
-                // ── Identity Documents ────────────────────────────────────
                 _EmergencySection(
                   title: 'Identity Documents',
                   icon: '🪪',
@@ -252,8 +230,6 @@ class _EmergencyVaultScreenState extends ConsumerState<EmergencyVaultScreen>
                         ),
                 ),
                 const SizedBox(height: AppSpacing.md),
-
-                // ── Insurance ─────────────────────────────────────────────
                 _EmergencySection(
                   title: 'Insurance Policies',
                   icon: '🛡️',
@@ -279,21 +255,16 @@ class _EmergencyVaultScreenState extends ConsumerState<EmergencyVaultScreen>
     );
   }
 }
-
-// ─── Sub-widgets ──────────────────────────────────────────────────────────────
-
 class _EmergencySection extends StatelessWidget {
   final String title, icon;
   final Widget child;
   final bool emergencyMode;
-
   const _EmergencySection({
     required this.title,
     required this.icon,
     required this.child,
     required this.emergencyMode,
   });
-
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -341,12 +312,10 @@ class _EmergencySection extends StatelessWidget {
     );
   }
 }
-
 class _ContactTile extends StatelessWidget {
   final String name, number, icon;
   const _ContactTile(
       {required this.name, required this.number, required this.icon});
-
   @override
   Widget build(BuildContext context) {
     return ListTile(
@@ -376,17 +345,14 @@ class _ContactTile extends StatelessWidget {
     );
   }
 }
-
 class _QuickDocTile extends StatelessWidget {
   final DocumentModel doc;
   final VoidCallback onTap;
   const _QuickDocTile({required this.doc, required this.onTap});
-
   @override
   Widget build(BuildContext context) {
     final isExpired = doc.status == DocumentStatus.expired;
     final isExpiring = doc.status == DocumentStatus.expiringSoon;
-
     return GestureDetector(
       onTap: onTap,
       child: Container(

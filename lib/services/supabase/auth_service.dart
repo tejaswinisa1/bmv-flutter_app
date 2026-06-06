@@ -3,13 +3,9 @@ import '../../core/config/app_config.dart';
 import '../../core/errors/app_error.dart';
 import '../../core/utils/logger.dart';
 import 'supabase_service.dart';
-
-/// Handles all authentication operations via Supabase Auth
 class AuthService {
   final _auth = SupabaseService.auth;
   final _client = SupabaseService.client;
-
-  // ── Sign Up ──────────────────────────────────────────────────────────────────
   Future<AuthResponse> signUp({
     required String email,
     required String password,
@@ -22,7 +18,6 @@ class AuthService {
         data: {'full_name': fullName},
       );
       if (response.user != null) {
-        // Upsert user profile
         await _client.from(AppConfig.tableUsers).upsert({
           'id': response.user!.id,
           'full_name': fullName,
@@ -37,8 +32,6 @@ class AuthService {
       throw AuthError(e.message);
     }
   }
-
-  // ── Sign In ──────────────────────────────────────────────────────────────────
   Future<AuthResponse> signIn({
     required String email,
     required String password,
@@ -55,8 +48,6 @@ class AuthService {
       throw AuthError(e.message);
     }
   }
-
-  // ── Forgot Password ───────────────────────────────────────────────────────────
   Future<void> sendPasswordResetEmail(String email) async {
     try {
       await _auth.resetPasswordForEmail(email);
@@ -65,21 +56,13 @@ class AuthService {
       throw AuthError(e.message);
     }
   }
-
-  // ── Sign Out ──────────────────────────────────────────────────────────────────
   Future<void> signOut() async {
     await _auth.signOut();
     appLogger.i('User signed out');
   }
-
-  // ── Session / User ────────────────────────────────────────────────────────────
   User? get currentUser => _auth.currentUser;
   bool get isAuthenticated => currentUser != null;
-
-  /// Stream of auth state changes
   Stream<AuthState> get authStateChanges => _auth.onAuthStateChange;
-
-  // ── Get / Update User Profile ─────────────────────────────────────────────────
   Future<Map<String, dynamic>?> getUserProfile() async {
     if (!isAuthenticated) return null;
     try {
@@ -94,7 +77,6 @@ class AuthService {
       return null;
     }
   }
-
   Future<void> updateUserProfile({
     String? fullName,
     String? phone,
@@ -114,14 +96,10 @@ class AuthService {
         .update(updates)
         .eq('id', SupabaseService.userId);
   }
-
-  // ── Delete Account ────────────────────────────────────────────────────────────
-  /// Deletes all user data and account. Irreversible.
   Future<void> deleteAccount() async {
     if (!isAuthenticated) return;
     final uid = SupabaseService.userId;
     try {
-      // Delete all user data (cascades via RLS/FK)
       await _client
           .from(AppConfig.tableDocuments)
           .delete()

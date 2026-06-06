@@ -1,5 +1,3 @@
-// In-app notification model
-
 enum NotificationType {
   renewalAlert,
   missingDocument,
@@ -8,7 +6,6 @@ enum NotificationType {
   reminder,
   aiInsight,
 }
-
 extension NotificationTypeExtension on NotificationType {
   String get displayName {
     switch (this) {
@@ -26,7 +23,6 @@ extension NotificationTypeExtension on NotificationType {
         return 'AI Insight';
     }
   }
-
   String get emoji {
     switch (this) {
       case NotificationType.renewalAlert:
@@ -44,7 +40,6 @@ extension NotificationTypeExtension on NotificationType {
     }
   }
 }
-
 class NotificationModel {
   final String id;
   final String title;
@@ -54,7 +49,6 @@ class NotificationModel {
   final bool isRead;
   final String? linkedDocumentId;
   final String? linkedActionId;
-
   const NotificationModel({
     required this.id,
     required this.title,
@@ -65,7 +59,6 @@ class NotificationModel {
     this.linkedDocumentId,
     this.linkedActionId,
   });
-
   NotificationModel copyWith({bool? isRead}) {
     return NotificationModel(
       id: id,

@@ -1,5 +1,3 @@
-// Document processing pipeline status model
-
 enum ProcessingStatus {
   uploaded,
   ocrProcessing,
@@ -11,7 +9,6 @@ enum ProcessingStatus {
   needsReview,
   failed,
 }
-
 extension ProcessingStatusX on ProcessingStatus {
   String get displayName => switch (this) {
         ProcessingStatus.uploaded           => 'Uploaded',
@@ -24,7 +21,6 @@ extension ProcessingStatusX on ProcessingStatus {
         ProcessingStatus.needsReview        => 'Needs Review',
         ProcessingStatus.failed             => 'Failed',
       };
-
   String get emoji => switch (this) {
         ProcessingStatus.uploaded           => '📤',
         ProcessingStatus.ocrProcessing      => '🔍',
@@ -36,15 +32,12 @@ extension ProcessingStatusX on ProcessingStatus {
         ProcessingStatus.needsReview        => '⚠️',
         ProcessingStatus.failed             => '❌',
       };
-
   bool get isComplete => this == ProcessingStatus.ready;
   bool get isError    => this == ProcessingStatus.failed;
   bool get isInProgress => index >= 1 && index <= 5;
-
   int get stepNumber => index + 1;
-  static int get totalSteps => 7; // uploaded → ready
+  static int get totalSteps => 7; 
 }
-
 class ProcessingJob {
   final String id;
   final String documentId;
@@ -53,7 +46,6 @@ class ProcessingJob {
   final double? ocrConfidence;
   final DateTime createdAt;
   final DateTime updatedAt;
-
   const ProcessingJob({
     required this.id,
     required this.documentId,
@@ -63,7 +55,6 @@ class ProcessingJob {
     required this.createdAt,
     required this.updatedAt,
   });
-
   ProcessingJob copyWith({ProcessingStatus? status, String? errorMessage}) =>
       ProcessingJob(
         id: id,

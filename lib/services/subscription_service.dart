@@ -1,19 +1,10 @@
-// Subscription Service — manages plans, usage limits, and paywall logic.
-// Uses mock data for now; Razorpay integration is scaffolded with TODOs.
-// TODO: Integrate Razorpay when RAZORPAY_KEY_ID env var is set.
-// TODO: Optionally integrate RevenueCat for cross-platform subscription management.
-
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/subscription_model.dart';
 import '../core/utils/logger.dart';
-
 class SubscriptionService {
   static const String _subKey   = 'bmv_subscription';
   static const String _usageKey = 'bmv_usage';
-
-  // ── Get current subscription ────────────────────────────────────────────────
-
   Future<SubscriptionModel> getSubscription(String userId) async {
     final prefs = await SharedPreferences.getInstance();
     final raw   = prefs.getString('${_subKey}_$userId');
@@ -28,20 +19,10 @@ class SubscriptionService {
       return SubscriptionModel.free(userId);
     }
   }
-
   Future<void> _save(SubscriptionModel sub) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('${_subKey}_${sub.userId}', jsonEncode(sub.toJson()));
   }
-
-  // ── Simulate upgrade (mock — no real payment) ────────────────────────────────
-  // TODO: Replace this with real Razorpay flow:
-  //   1. Create order via Edge Function (uses RAZORPAY_KEY_SECRET server-side)
-  //   2. Open Razorpay checkout with RAZORPAY_KEY_ID
-  //   3. Verify payment signature in Edge Function
-  //   4. Update subscription in Supabase subscriptions table
-  //   5. Call this method to update local cache
-
   Future<SubscriptionModel> mockUpgrade({
     required String userId,
     required SubscriptionPlan plan,
@@ -52,7 +33,6 @@ class SubscriptionService {
     final expiry = cycle == BillingCycle.yearly
         ? now.add(const Duration(days: 365))
         : now.add(const Duration(days: 30));
-
     final sub = SubscriptionModel(
       id:            'mock_${DateTime.now().millisecondsSinceEpoch}',
       userId:        userId,
@@ -67,7 +47,6 @@ class SubscriptionService {
     await _save(sub);
     return sub;
   }
-
   Future<SubscriptionModel> cancelSubscription(String userId) async {
     final current = await getSubscription(userId);
     final cancelled = SubscriptionModel(
@@ -80,9 +59,6 @@ class SubscriptionService {
     await _save(cancelled);
     return cancelled;
   }
-
-  // ── Usage tracking ───────────────────────────────────────────────────────────
-
   Future<UsageModel> getUsage(String userId) async {
     final prefs = await SharedPreferences.getInstance();
     final raw   = prefs.getString('${_usageKey}_$userId');
@@ -97,7 +73,6 @@ class SubscriptionService {
         storageBytesUsed:    j['storageBytesUsed'] as int? ?? 0,
         lastResetDate:       DateTime.parse(j['lastResetDate'] as String),
       );
-      // Reset daily AI query count if day changed
       if (!_sameDay(usage.lastResetDate, DateTime.now())) {
         return await _resetDailyUsage(userId, usage);
       }
@@ -106,7 +81,6 @@ class SubscriptionService {
       return UsageModel.empty(userId);
     }
   }
-
   Future<UsageModel> incrementUsage(String userId, {
     int docs = 0, int aiQueries = 0, int reminders = 0, int bytes = 0,
   }) async {
@@ -118,7 +92,6 @@ class SubscriptionService {
     await _saveUsage(updated);
     return updated;
   }
-
   Future<UsageModel> _resetDailyUsage(String userId, UsageModel usage) async {
     final reset = UsageModel(
       userId:            userId,
@@ -131,7 +104,6 @@ class SubscriptionService {
     await _saveUsage(reset);
     return reset;
   }
-
   Future<void> _saveUsage(UsageModel usage) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('${_usageKey}_${usage.userId}', jsonEncode({
@@ -142,9 +114,6 @@ class SubscriptionService {
       'lastResetDate':      usage.lastResetDate.toIso8601String(),
     }));
   }
-
-  // ── Paywall checks ───────────────────────────────────────────────────────────
-
   Future<PaywallResult> checkDocumentUpload(String userId) async {
     final sub   = await getSubscription(userId);
     final usage = await getUsage(userId);
@@ -156,7 +125,6 @@ class SubscriptionService {
     }
     return PaywallResult.allowed();
   }
-
   Future<PaywallResult> checkAiQuery(String userId) async {
     final sub   = await getSubscription(userId);
     final usage = await getUsage(userId);
@@ -174,7 +142,6 @@ class SubscriptionService {
     }
     return PaywallResult.allowed();
   }
-
   Future<PaywallResult> checkFeature(String userId, String featureKey) async {
     final sub = await getSubscription(userId);
     final blocked = switch (featureKey) {
@@ -194,25 +161,20 @@ class SubscriptionService {
     }
     return PaywallResult.allowed();
   }
-
   bool _sameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
 }
-
 class PaywallResult {
   final bool isAllowed;
   final String? message;
   final SubscriptionPlan? suggestedPlan;
-
   const PaywallResult._({
     required this.isAllowed,
     this.message,
     this.suggestedPlan,
   });
-
   factory PaywallResult.allowed() =>
       const PaywallResult._(isAllowed: true);
-
   factory PaywallResult.blocked(String message, SubscriptionPlan plan) =>
       PaywallResult._(isAllowed: false, message: message, suggestedPlan: plan);
 }

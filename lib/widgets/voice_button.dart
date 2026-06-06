@@ -3,25 +3,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
-
-/// Floating voice button overlay — shown on AI Assistant tab.
-/// TODO: Integrate speech_to_text plugin:
-///   1. Add speech_to_text: ^6.x to pubspec.yaml
-///   2. Replace _toggleListening with real SpeechToText().listen()
-///   3. Pass transcript to chatProvider.sendMessage()
 class VoiceButton extends ConsumerStatefulWidget {
   final void Function(String transcript) onTranscript;
   const VoiceButton({super.key, required this.onTranscript});
-
   @override
   ConsumerState<VoiceButton> createState() => _VoiceButtonState();
 }
-
 class _VoiceButtonState extends ConsumerState<VoiceButton>
     with SingleTickerProviderStateMixin {
   late AnimationController _rippleCtrl;
   late Animation<double> _rippleAnim;
-
   @override
   void initState() {
     super.initState();
@@ -31,19 +22,15 @@ class _VoiceButtonState extends ConsumerState<VoiceButton>
     )..repeat(reverse: true);
     _rippleAnim = CurvedAnimation(parent: _rippleCtrl, curve: Curves.easeOut);
   }
-
   @override
   void dispose() {
     _rippleCtrl.dispose();
     super.dispose();
   }
-
   void _toggleListening() {
     final isListening = ref.read(isListeningProvider);
     HapticFeedback.mediumImpact();
-
     if (isListening) {
-      // Stop listening
       ref.read(isListeningProvider.notifier).state = false;
       final transcript = ref.read(voiceTranscriptProvider);
       if (transcript.isNotEmpty) {
@@ -51,15 +38,11 @@ class _VoiceButtonState extends ConsumerState<VoiceButton>
         ref.read(voiceTranscriptProvider.notifier).state = '';
       }
     } else {
-      // Start mock listening
-      // TODO: Replace with real speech_to_text.listen()
       ref.read(isListeningProvider.notifier).state = true;
       _simulateSpeechRecognition();
     }
   }
-
   Future<void> _simulateSpeechRecognition() async {
-    // Simulate voice input — cycles through example phrases
     final phrases = [
       'What expires this month?',
       'Show my insurance documents',
@@ -67,12 +50,8 @@ class _VoiceButtonState extends ConsumerState<VoiceButton>
       'Give me a vault summary',
     ];
     final idx = DateTime.now().second % phrases.length;
-
-    // Simulate recognition delay
     await Future.delayed(const Duration(milliseconds: 500));
     if (!mounted) return;
-
-    // Show transcript updating live (simulated)
     final phrase = phrases[idx];
     for (int i = 1; i <= phrase.length; i++) {
       if (!mounted) return;
@@ -83,23 +62,19 @@ class _VoiceButtonState extends ConsumerState<VoiceButton>
       await Future.delayed(const Duration(milliseconds: 40));
     }
     await Future.delayed(const Duration(milliseconds: 400));
-
     if (mounted && ref.read(isListeningProvider)) {
       ref.read(isListeningProvider.notifier).state = false;
       widget.onTranscript(phrase);
       ref.read(voiceTranscriptProvider.notifier).state = '';
     }
   }
-
   @override
   Widget build(BuildContext context) {
     final isListening = ref.watch(isListeningProvider);
     final transcript = ref.watch(voiceTranscriptProvider);
-
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Live transcript bubble
         if (isListening && transcript.isNotEmpty)
           Container(
             margin: const EdgeInsets.only(bottom: 12),
@@ -124,8 +99,6 @@ class _VoiceButtonState extends ConsumerState<VoiceButton>
               ),
             ),
           ),
-
-        // Ripple + mic button
         GestureDetector(
           onTap: _toggleListening,
           child: Stack(

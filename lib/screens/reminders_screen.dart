@@ -5,30 +5,24 @@ import '../models/reminder_model.dart';
 import '../providers/app_providers.dart';
 import '../theme/app_theme.dart';
 import '../widgets/empty_state.dart';
-
 class RemindersScreen extends ConsumerStatefulWidget {
   const RemindersScreen({super.key});
-
   @override
   ConsumerState<RemindersScreen> createState() => _RemindersScreenState();
 }
-
 class _RemindersScreenState extends ConsumerState<RemindersScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabs;
-
   @override
   void initState() {
     super.initState();
     _tabs = TabController(length: 3, vsync: this);
   }
-
   @override
   void dispose() {
     _tabs.dispose();
     super.dispose();
   }
-
   @override
   Widget build(BuildContext context) {
     final all = ref.watch(remindersProvider);
@@ -39,7 +33,6 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
         all.where((r) => r.status == ReminderStatus.completed).toList();
     final missed =
         all.where((r) => r.status == ReminderStatus.missed).toList();
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Reminders'),
@@ -74,20 +67,17 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen>
     );
   }
 }
-
 class _ReminderList extends StatelessWidget {
   final List<ReminderModel> items;
   final String emptyEmoji;
   final String emptyTitle;
   final String emptySubtitle;
-
   const _ReminderList({
     required this.items,
     required this.emptyEmoji,
     required this.emptyTitle,
     required this.emptySubtitle,
   });
-
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) {
@@ -102,23 +92,19 @@ class _ReminderList extends StatelessWidget {
     );
   }
 }
-
 class _ReminderCard extends StatelessWidget {
   final ReminderModel reminder;
   const _ReminderCard({required this.reminder});
-
   Color get _priorityColor => switch (reminder.priority) {
         ReminderPriority.high => AppColors.danger,
         ReminderPriority.medium => AppColors.warning,
         ReminderPriority.low => AppColors.info,
       };
-
   Color get _priorityBg => switch (reminder.priority) {
         ReminderPriority.high => AppColors.dangerLight,
         ReminderPriority.medium => AppColors.warningLight,
         ReminderPriority.low => AppColors.infoLight,
       };
-
   String get _dueDateText {
     final days = reminder.daysUntilDue;
     if (days < 0) return '${-days} days overdue';
@@ -126,7 +112,6 @@ class _ReminderCard extends StatelessWidget {
     if (days == 1) return 'Due tomorrow';
     return 'Due in $days days';
   }
-
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -137,7 +122,6 @@ class _ReminderCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          // Top accent bar
           Container(
             height: 4,
             decoration: BoxDecoration(

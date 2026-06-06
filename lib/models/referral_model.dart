@@ -1,13 +1,10 @@
-// Referral system model
-
 class ReferralModel {
   final String userId;
   final String referralCode;
   final String? referredBy;
   final int referralCount;
-  final int rewardCredits; // placeholder for future rewards
+  final int rewardCredits; 
   final DateTime createdAt;
-
   const ReferralModel({
     required this.userId,
     required this.referralCode,
@@ -16,13 +13,10 @@ class ReferralModel {
     this.rewardCredits = 0,
     required this.createdAt,
   });
-
-  /// Generate a simple referral code from user ID
   static String generateCode(String userId) {
     final base = userId.replaceAll('-', '').toUpperCase();
     return 'BMV${base.substring(0, 6)}';
   }
-
   Map<String, dynamic> toJson() => {
         'userId':        userId,
         'referralCode':  referralCode,

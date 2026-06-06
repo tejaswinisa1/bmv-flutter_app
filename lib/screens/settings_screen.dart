@@ -11,13 +11,11 @@ import 'referral_screen.dart';
 import 'privacy_center_screen.dart';
 import 'audit_log_screen.dart';
 import 'admin_dashboard_screen.dart';
-
 class SettingsScreen extends ConsumerWidget {
   final VoidCallback onLogout;
   final VoidCallback onTimeline;
   final VoidCallback onInsights;
   final VoidCallback onEmergency;
-
   const SettingsScreen({
     super.key,
     required this.onLogout,
@@ -25,10 +23,8 @@ class SettingsScreen extends ConsumerWidget {
     required this.onInsights,
     required this.onEmergency,
   });
-
   void _push(BuildContext context, Widget screen) =>
       Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final auth     = ref.watch(authProvider);
@@ -38,13 +34,11 @@ class SettingsScreen extends ConsumerWidget {
     final language = ref.watch(appLanguageProvider);
     final plan     = ref.watch(currentPlanProvider);
     final cs       = Theme.of(context).colorScheme;
-
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
-          // ── Profile ────────────────────────────────────────────────────
           Container(
             padding: const EdgeInsets.all(AppSpacing.md),
             decoration: BoxDecoration(
@@ -90,16 +84,12 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-
-          // ── Stats ──────────────────────────────────────────────────────
           Row(children: [
             _StatTile(value: '${docs.length}', label: 'Documents'),
             const SizedBox(width: AppSpacing.sm),
             _StatTile(value: '${members.length}', label: 'Members'),
           ]),
           const SizedBox(height: AppSpacing.lg),
-
-          // ── Subscription ───────────────────────────────────────────────
           const _SectionHeader('Subscription'),
           _SettingsTile(
             icon: Icons.star_outline_rounded,
@@ -117,8 +107,6 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => _push(context, const ReferralScreen()),
           ),
           const SizedBox(height: AppSpacing.md),
-
-          // ── Family ─────────────────────────────────────────────────────
           const _SectionHeader('Family'),
           ...members.map((m) => _SettingsTile(
             leading: FamilyAvatar(member: m, size: 36),
@@ -133,15 +121,11 @@ class SettingsScreen extends ConsumerWidget {
               const SnackBar(content: Text('Go to Family Setup to add members'))),
           ),
           const SizedBox(height: AppSpacing.md),
-
-          // ── Explore ────────────────────────────────────────────────────
           const _SectionHeader('Explore'),
           _SettingsTile(icon: Icons.timeline_outlined,  title: 'Family Timeline',  subtitle: 'Document history & upcoming events', onTap: onTimeline),
           _SettingsTile(icon: Icons.insights_outlined,  title: 'Family Insights',  subtitle: 'Scores, analytics & opportunities',  onTap: onInsights),
           _SettingsTile(icon: Icons.emergency_outlined, title: 'Emergency Vault',  subtitle: 'Quick access in emergencies',         onTap: onEmergency),
           const SizedBox(height: AppSpacing.md),
-
-          // ── Appearance ─────────────────────────────────────────────────
           const _SectionHeader('Appearance'),
           _SwitchTile(
             icon: Icons.dark_mode_outlined,
@@ -160,34 +144,25 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => _showLanguagePicker(context, ref),
           ),
           const SizedBox(height: AppSpacing.md),
-
-          // ── Notifications ──────────────────────────────────────────────
           const _SectionHeader('Notifications'),
           _SettingsTile(icon: Icons.notifications_outlined, title: 'Renewal Alerts',  subtitle: 'Get notified before documents expire', onTap: () => _comingSoon(context)),
           _SettingsTile(icon: Icons.schedule_outlined,      title: 'Reminder Times',  subtitle: 'Configure reminder lead times',        onTap: () => _comingSoon(context)),
           const SizedBox(height: AppSpacing.md),
-
-          // ── Security & Privacy ─────────────────────────────────────────
           const _SectionHeader('Security & Privacy'),
           _SettingsTile(icon: Icons.lock_outlined,   title: 'App Lock',     subtitle: 'PIN or biometric protection',                          onTap: () => _comingSoon(context)),
           _SettingsTile(icon: Icons.privacy_tip_outlined, title: 'Privacy Center', subtitle: 'Control AI access, data, and privacy settings', onTap: () => _push(context, const PrivacyCenterScreen())),
           _SettingsTile(icon: Icons.history_outlined, title: 'Activity Log', subtitle: 'See what actions were taken in your vault',            onTap: () => _push(context, const AuditLogScreen())),
           _SettingsTile(icon: Icons.download_outlined, title: 'Export Data', subtitle: 'Download encrypted backup',                           onTap: () => _comingSoon(context)),
           const SizedBox(height: AppSpacing.md),
-
-          // ── Legal ──────────────────────────────────────────────────────
           const _SectionHeader('Legal'),
           _SettingsTile(icon: Icons.policy_outlined,      title: 'Privacy Policy',  onTap: () => _showPrivacyPolicy(context)),
           _SettingsTile(icon: Icons.description_outlined, title: 'Terms of Service', onTap: () => _showTerms(context)),
           const SizedBox(height: AppSpacing.md),
-
-          // ── Account ────────────────────────────────────────────────────
           const _SectionHeader('Account'),
           _SettingsTile(icon: Icons.admin_panel_settings_outlined, title: 'Admin Dashboard', subtitle: 'Admin only', onTap: () => _push(context, const AdminDashboardScreen())),
           _SettingsTile(icon: Icons.logout_rounded,       title: 'Sign out',    titleColor: AppColors.textSecondary,  onTap: () => _confirmSignOut(context, ref)),
           _SettingsTile(icon: Icons.delete_forever_outlined, title: 'Delete vault', titleColor: AppColors.danger, subtitle: 'Permanently delete all data', onTap: () => _confirmDelete(context, ref)),
           const SizedBox(height: AppSpacing.xl),
-
           Text(
             'Bharat Memory Vault V5 · Privacy-first · Made in 🇮🇳',
             style: AppTextStyles.bodySmall.copyWith(color: cs.onSurface.withValues(alpha: 0.35)),
@@ -198,10 +173,8 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
-
   void _comingSoon(BuildContext ctx) => ScaffoldMessenger.of(ctx)
       .showSnackBar(const SnackBar(content: Text('Coming soon!')));
-
   void _showLanguagePicker(BuildContext ctx, WidgetRef ref) {
     final current = ref.read(appLanguageProvider);
     showModalBottomSheet(
@@ -230,7 +203,6 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
-
   Future<void> _confirmSignOut(BuildContext ctx, WidgetRef ref) async {
     final ok = await showDialog<bool>(context: ctx, builder: (_) => AlertDialog(
       title: const Text('Sign out?'),
@@ -242,7 +214,6 @@ class SettingsScreen extends ConsumerWidget {
     ));
     if (ok == true) { await ref.read(authProvider.notifier).logout(); onLogout(); }
   }
-
   Future<void> _confirmDelete(BuildContext ctx, WidgetRef ref) async {
     final ok = await showDialog<bool>(context: ctx, builder: (_) => AlertDialog(
       title: const Text('Delete vault forever?'),
@@ -259,7 +230,6 @@ class SettingsScreen extends ConsumerWidget {
       onLogout();
     }
   }
-
   void _showPrivacyPolicy(BuildContext ctx) => showDialog(context: ctx, builder: (_) => AlertDialog(
     title: const Text('Privacy Policy'),
     content: const SingleChildScrollView(child: Text(
@@ -271,7 +241,6 @@ class SettingsScreen extends ConsumerWidget {
     )),
     actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close'))],
   ));
-
   void _showTerms(BuildContext ctx) => showDialog(context: ctx, builder: (_) => AlertDialog(
     title: const Text('Terms of Service'),
     content: const SingleChildScrollView(child: Text(
@@ -283,9 +252,6 @@ class SettingsScreen extends ConsumerWidget {
     actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close'))],
   ));
 }
-
-// ─── Sub-widgets ──────────────────────────────────────────────────────────────
-
 class _SectionHeader extends StatelessWidget {
   final String title;
   const _SectionHeader(this.title);
@@ -298,7 +264,6 @@ class _SectionHeader extends StatelessWidget {
     )),
   );
 }
-
 class _SettingsTile extends StatelessWidget {
   final Widget? leading;
   final IconData? icon;
@@ -307,7 +272,6 @@ class _SettingsTile extends StatelessWidget {
   final Color? titleColor;
   final VoidCallback? onTap;
   const _SettingsTile({this.leading, this.icon, required this.title, this.subtitle, this.titleColor, this.onTap});
-
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -334,14 +298,12 @@ class _SettingsTile extends StatelessWidget {
     );
   }
 }
-
 class _SwitchTile extends StatelessWidget {
   final IconData icon;
   final String title, subtitle;
   final bool value;
   final ValueChanged<bool> onToggle;
   const _SwitchTile({required this.icon, required this.title, required this.subtitle, required this.value, required this.onToggle});
-
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -368,7 +330,6 @@ class _SwitchTile extends StatelessWidget {
     );
   }
 }
-
 class _StatTile extends StatelessWidget {
   final String value, label;
   const _StatTile({required this.value, required this.label});
